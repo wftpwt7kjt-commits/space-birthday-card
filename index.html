@@ -15,84 +15,76 @@
     }
     html, body {
       width: 100%;
-      height: 100%;
-      background: #050711;
+      height: 100dvh;
+      background: #060812;
       color: #ffffff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       overflow: hidden;
       position: fixed;
       inset: 0;
     }
-    #viewport {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
     #game-wrap {
       position: relative;
-      width: 980px;
-      height: 700px;
-      flex-shrink: 0;
+      width: 100vw;
+      height: 100dvh;
       background: #060812;
-      box-shadow: 0 0 40px rgba(0, 206, 201, 0.25);
-      transform-origin: center center;
       overflow: hidden;
     }
     canvas {
       display: block;
-      width: 980px;
-      height: 700px;
+      width: 100%;
+      height: 100%;
     }
     #banner {
       position: absolute;
-      top: 14px;
+      top: max(12px, env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
-      width: 900px;
+      width: min(94%, 880px);
       background: rgba(18, 23, 43, 0.94);
       border: 2px solid #f1c40f;
-      border-radius: 12px;
-      padding: 10px 16px;
+      border-radius: 14px;
+      padding: 10px 14px;
       text-align: center;
       pointer-events: none;
       z-index: 10;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
     }
     #banner-title {
       color: #f1c40f;
       font-weight: 800;
-      font-size: 18px;
+      font-size: clamp(14px, 3.8vw, 19px);
       margin-bottom: 4px;
     }
     #banner-sub {
       color: #ecf0f1;
-      font-size: 14px;
+      font-size: clamp(12px, 3.2vw, 15px);
+      line-height: 1.3;
     }
     #modal-card {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 680px;
-      background: rgba(21, 29, 54, 0.97);
+      width: min(90%, 560px);
+      background: rgba(21, 29, 54, 0.98);
       border: 3px solid #2ecc71;
-      border-radius: 16px;
-      padding: 26px 24px;
+      border-radius: 18px;
+      padding: 24px 20px;
       text-align: center;
       display: none;
       z-index: 20;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.85);
     }
     #modal-title {
       color: #2ecc71;
-      font-size: 20px;
+      font-size: clamp(16px, 4.2vw, 21px);
       font-weight: 800;
       margin-bottom: 12px;
     }
     #modal-text {
       color: #ffffff;
-      font-size: 16px;
+      font-size: clamp(14px, 3.8vw, 17px);
       line-height: 1.45;
       margin-bottom: 20px;
     }
@@ -100,9 +92,9 @@
       background: #2ecc71;
       color: #070913;
       border: 2px solid #ffffff;
-      border-radius: 10px;
-      padding: 12px 26px;
-      font-size: 16px;
+      border-radius: 12px;
+      padding: 12px 24px;
+      font-size: clamp(15px, 3.8vw, 17px);
       font-weight: 800;
       cursor: pointer;
     }
@@ -111,24 +103,26 @@
     }
     #controls-bar {
       position: absolute;
-      bottom: 22px;
+      bottom: max(16px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
       justify-content: center;
-      width: 900px;
+      width: min(95%, 880px);
       z-index: 15;
     }
     .ctrl-btn {
       background: #2d3436;
       color: #ffffff;
       border: 2px solid #f1c40f;
-      border-radius: 10px;
-      padding: 12px 20px;
-      font-size: 16px;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: clamp(13px, 3.5vw, 16px);
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
     }
     .ctrl-btn.primary {
       background: #2ecc71;
@@ -141,42 +135,27 @@
   </style>
 </head>
 <body>
-  <div id="viewport">
-    <div id="game-wrap">
-      <canvas id="canvas" width="980" height="700"></canvas>
+  <div id="game-wrap">
+    <canvas id="canvas"></canvas>
 
-      <div id="banner">
-        <div id="banner-title">НОВОГОДНИЙ КОСМОДРОМ</div>
-        <div id="banner-sub">Космонавт в праздничном колпаке направляется к ракете...</div>
-      </div>
-
-      <div id="modal-card">
-        <div id="modal-title">★ МИССИЯ ВЫПОЛНЕНА! ★</div>
-        <div id="modal-text">Пожелание</div>
-        <button class="btn" id="modal-btn">Вернуться в космос →</button>
-      </div>
-
-      <div id="controls-bar"></div>
+    <div id="banner">
+      <div id="banner-title">НОВОГОДНИЙ КОСМОДРОМ</div>
+      <div id="banner-sub">Космонавт в праздничном колпаке направляется к ракете...</div>
     </div>
+
+    <div id="modal-card">
+      <div id="modal-title">★ МИССИЯ ВЫПОЛНЕНА! ★</div>
+      <div id="modal-text">Пожелание</div>
+      <button class="btn" id="modal-btn">Вернуться в космос →</button>
+    </div>
+
+    <div id="controls-bar"></div>
   </div>
 
   <script>
-    const viewport = document.getElementById("viewport");
     const gameWrap = document.getElementById("game-wrap");
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d");
-    const W = 980, H = 700;
-
-    // Автоматическое масштабирование сцены 980x700 под любой экран без искажений
-    function fitToScreen() {
-      const vw = viewport.clientWidth || window.innerWidth;
-      const vh = viewport.clientHeight || window.innerHeight;
-      const scale = Math.min(vw / W, vh / H);
-      gameWrap.style.transform = `scale(${scale})`;
-    }
-    window.addEventListener("resize", fitToScreen);
-    window.addEventListener("orientationchange", () => setTimeout(fitToScreen, 100));
-    fitToScreen();
 
     const bannerTitle = document.getElementById("banner-title");
     const bannerSub = document.getElementById("banner-sub");
@@ -186,48 +165,99 @@
     const modalBtn = document.getElementById("modal-btn");
     const controlsBar = document.getElementById("controls-bar");
 
+    // Динамическая система координат под пропорции любого экрана (без чёрных полос и искажений)
+    let W = 980, H = 700, IS_MOBILE = false;
+
+    function updateCanvasResolution() {
+      const vw = gameWrap.clientWidth || window.innerWidth;
+      const vh = gameWrap.clientHeight || window.innerHeight;
+      IS_MOBILE = vh > vw;
+      if (IS_MOBILE) {
+        W = 450;
+        H = Math.round(450 * (vh / vw));
+      } else {
+        H = 700;
+        W = Math.round(700 * (vw / vh));
+      }
+      canvas.width = W;
+      canvas.height = H;
+    }
+    updateCanvasResolution();
+
     const PLANETS = [
       {
-        nom: "Меркурий", acc: "Меркурий", x: 145, y: 175, r: 20,
+        nom: "Меркурий", acc: "Меркурий",
+        lx: 0.16, ly: 0.26, lr: 21,
+        mx: 0.26, my: 0.23, mr: 25,
         c1: "#9e9e9e", c2: "#616161", sky: "#101018", ground: "#595959", task: "terminator",
         wish: "Идеальный баланс тепла и холода! Пусть в Новом году в душе всегда будет уют, гармония и спокойствие!"
       },
       {
-        nom: "Венера", acc: "Венеру", x: 280, y: 135, r: 26,
+        nom: "Венера", acc: "Венеру",
+        lx: 0.30, ly: 0.20, lr: 26,
+        mx: 0.72, my: 0.27, mr: 30,
         c1: "#f3c677", c2: "#d49a42", sky: "#26180a", ground: "#b57c2a", task: "lander",
         wish: "Безупречная мягкая посадка! Пусть все новогодние желания сбываются легко, плавно и точно в срок!"
       },
       {
-        nom: "Земля", acc: "Землю", x: 425, y: 165, r: 28,
+        nom: "Земля", acc: "Землю",
+        lx: 0.45, ly: 0.24, lr: 28,
+        mx: 0.28, my: 0.40, mr: 32,
         c1: "#2e86de", c2: "#2ecc71", sky: "#0b2545", ground: "#dff9fb", task: "orbit_shield",
         wish: "Родная планета под защитой! Желаю в Новом году верных друзей, крепкого здоровья и ярких праздников!"
       },
       {
-        nom: "Марс", acc: "Марс", x: 585, y: 135, r: 24,
+        nom: "Марс", acc: "Марс",
+        lx: 0.61, ly: 0.20, lr: 24,
+        mx: 0.74, my: 0.45, mr: 28,
         c1: "#e55039", c2: "#b71540", sky: "#290b08", ground: "#c0392b", task: "mars_wave",
         wish: "Связь с новогодним марсоходом установлена! Пусть твои самые смелые идеи всегда находят отклик!"
       },
       {
-        nom: "Юпитер", acc: "Юпитер", x: 755, y: 185, r: 44,
+        nom: "Юпитер", acc: "Юпитер",
+        lx: 0.79, ly: 0.27, lr: 44,
+        mx: 0.28, my: 0.61, mr: 44,
         c1: "#d35400", c2: "#f39c12", sky: "#211207", ground: "#a04000", task: "gravity_assist",
         wish: "Точный гравитационный манёвр! Желаю в Новом году космического ускорения к большим победам!"
       },
       {
-        nom: "Сатурн", acc: "Сатурн", x: 235, y: 495, r: 36,
+        nom: "Сатурн", acc: "Сатурн",
+        lx: 0.24, ly: 0.71, lr: 36,
+        mx: 0.72, my: 0.66, mr: 36,
         c1: "#f7d794", c2: "#cf6a87", sky: "#1c170d", ground: "#c8a96e", task: "ring_align",
         wish: "Новогодние кольца откалиброваны! Пусть вокруг тебя весь год кружатся только радостные события!"
       },
       {
-        nom: "Уран", acc: "Уран", x: 460, y: 525, r: 30,
+        nom: "Уран", acc: "Уран",
+        lx: 0.48, ly: 0.75, lr: 30,
+        mx: 0.27, my: 0.83, mr: 32,
         c1: "#7ed6df", c2: "#22a6b3", sky: "#0a2a36", ground: "#c7ecee", task: "uranus_tilt",
         wish: "Нестандартный взгляд решает всё! Желаю в Новом году свежих идей, драйва и классных открытий!"
       },
       {
-        nom: "Нептун", acc: "Нептун", x: 700, y: 495, r: 29,
+        nom: "Нептун", acc: "Нептун",
+        lx: 0.73, ly: 0.71, lr: 29,
+        mx: 0.73, my: 0.86, mr: 32,
         c1: "#30336b", c2: "#4834d4", sky: "#060821", ground: "#130f40", task: "neptune_rain",
         wish: "Алмазный снегопад собран! Пусть Новый год принесёт богатство, удачу и исполнение всех мечтаний!"
       }
     ];
+
+    function getPlanetPos(p) {
+      return {
+        x: (IS_MOBILE ? p.mx : p.lx) * W,
+        y: (IS_MOBILE ? p.my : p.ly) * H,
+        r: IS_MOBILE ? p.mr : p.lr
+      };
+    }
+
+    // Игровая область для мини-игр (адаптивная под телефон и ПК)
+    function getArena() {
+      if (IS_MOBILE) {
+        return { x: 25, y: 115, w: W - 50, h: H - 300 };
+      }
+      return { x: 350, y: 130, w: W - 380, h: H - 280 };
+    }
 
     const state = {
       stage: "intro",
@@ -241,44 +271,48 @@
       pointerDown: false,
       progress: 0,
       lastFrameTime: 0,
-      astroX: 160,
-      rocketY: 505,
+      astroX: 50,
+      rocketY: 0,
       finaleProgress: 0,
       fireworks: [],
-      satX: 650, satVx: -1.1, holdTime: 0,
-      landerY: 160, landerVy: 0, landerFuel: 100,
+      // Мини-игры
+      satX: 0, satVx: -1.1, holdTime: 0,
+      landerY: 0, landerVy: 0, landerFuel: 100,
       shieldAngle: 0, spaceObjs: [],
       freqUser: 1.0, ampUser: 20, freqTarget: 2.0, ampTarget: 50,
-      probeAngle: 35, probeActive: false, probeX: 370, probeY: 460, probeVx: 0, probeVy: 0, probeTrail: [],
+      probeAngle: 35, probeActive: false, probeX: 0, probeY: 0, probeVx: 0, probeVy: 0, probeTrail: [],
       ringsAngle: [20, 170, 280], ringsLocked: [false, false, false],
-      uranusTilt: 0, ballX: 425, ballY: 245, ballVx: 0, ballVy: 0,
-      trapX: 640, falling: []
+      uranusTilt: 0, ballX: 0, ballY: 0, ballVx: 0, ballVy: 0,
+      trapX: 0, falling: []
     };
 
     function initStarsAndSnow() {
       const colors = ["#ffffff", "#ffeaa7", "#81ecec", "#a29bfe", "#fab1a0"];
       state.stars = [];
-      for (let i = 0; i < 95; i++) {
+      for (let i = 0; i < 100; i++) {
         state.stars.push({
-          x: Math.random() * W,
-          y: Math.random() * H,
-          size: i % 3 === 0 ? 5 + Math.random() * 6 : 1.5,
+          nx: Math.random(),
+          ny: Math.random(),
+          size: i % 3 === 0 ? 5 + Math.random() * 6 : 1.8,
           fourPoint: i % 3 === 0,
           color: colors[i % colors.length],
           phase: Math.random() * Math.PI * 2
         });
       }
       state.snow = [];
-      for (let i = 0; i < 60; i++) {
+      for (let i = 0; i < 65; i++) {
         state.snow.push({
-          x: Math.random() * W,
-          y: Math.random() * H,
+          nx: Math.random(),
+          ny: Math.random(),
           r: 1.5 + Math.random() * 2.5,
-          vy: 0.6 + Math.random() * 1.1,
-          vx: -0.3 + Math.random() * 0.6
+          vy: 0.001 + Math.random() * 0.0015,
+          vx: -0.0004 + Math.random() * 0.0008
         });
       }
     }
+
+    window.addEventListener("resize", updateCanvasResolution);
+    window.addEventListener("orientationchange", () => setTimeout(updateCanvasResolution, 120));
 
     function setBanner(title, sub) {
       bannerTitle.textContent = title;
@@ -319,20 +353,20 @@
       ctx.fill();
     }
 
-    function drawBackground(skyColor = "#060812", withSnow = true) {
+    function drawBackground(skyColor = "#060812") {
       ctx.fillStyle = skyColor;
       ctx.fillRect(0, 0, W, H);
 
       const now = Date.now() * 0.0025;
       for (const s of state.stars) {
-        const alpha = 0.65 + 0.35 * Math.sin(now + s.phase);
-        ctx.globalAlpha = alpha;
+        const sx = s.nx * W, sy = s.ny * H;
+        ctx.globalAlpha = 0.65 + 0.35 * Math.sin(now + s.phase);
         if (s.fourPoint) {
-          drawFourPointStar(s.x, s.y, s.size, s.color);
+          drawFourPointStar(sx, sy, s.size, s.color);
         } else {
           ctx.fillStyle = s.color;
           ctx.beginPath();
-          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -343,27 +377,25 @@
         ctx.strokeStyle = "rgba(116, 185, 255, 0.75)";
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(c.x + 65, c.y - 32);
+        ctx.moveTo(c.x + 55, c.y - 28);
         ctx.lineTo(c.x, c.y);
         ctx.stroke();
         drawFourPointStar(c.x, c.y, 9, "#ffffff");
-        c.x -= 9;
-        c.y += 4.5;
+        c.x -= 8;
+        c.y += 4;
         if (c.x < -80 || c.y > H + 80) state.comet = null;
       } else if (Math.random() < 0.008) {
-        state.comet = { x: 400 + Math.random() * 550, y: 30 + Math.random() * 140 };
+        state.comet = { x: W * 0.4 + Math.random() * W * 0.6, y: 40 + Math.random() * 140 };
       }
 
-      if (withSnow) {
-        ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
-        for (const f of state.snow) {
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fill();
-          f.y += f.vy;
-          f.x += f.vx;
-          if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
-        }
+      ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+      for (const f of state.snow) {
+        ctx.beginPath();
+        ctx.arc(f.nx * W, f.ny * H, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        f.ny += f.vy;
+        f.nx += f.vx;
+        if (f.ny > 1) { f.ny = -0.01; f.nx = Math.random(); }
       }
     }
 
@@ -377,18 +409,13 @@
       ctx.fillStyle = "#27ae60";
       for (const [x1, y1, x2, y2, x3, y3] of tiers) {
         ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.lineTo(x3, y3);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3);
+        ctx.closePath(); ctx.fill();
       }
       const toys = [[-14, -10, "#ff5252"], [12, -14, "#f1c40f"], [-8, -36, "#40c4ff"], [10, -40, "#e040fb"], [0, -60, "#ff5252"]];
       for (const [tx, ty, col] of toys) {
         ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.arc(tx, ty, 4, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(tx, ty, 4, 0, Math.PI * 2); ctx.fill();
       }
       drawFourPointStar(0, -88, 9, "#f1c40f");
       ctx.restore();
@@ -402,31 +429,21 @@
       if (flame) {
         ctx.fillStyle = "#ff6b6b";
         ctx.beginPath();
-        ctx.moveTo(-12, 40);
-        ctx.lineTo(0, 88 + Math.random() * 16);
-        ctx.lineTo(12, 40);
-        ctx.fill();
-
+        ctx.moveTo(-12, 40); ctx.lineTo(0, 88 + Math.random() * 16); ctx.lineTo(12, 40); ctx.fill();
         ctx.fillStyle = "#feca57";
         ctx.beginPath();
-        ctx.moveTo(-6, 40);
-        ctx.lineTo(0, 66 + Math.random() * 10);
-        ctx.lineTo(6, 40);
-        ctx.fill();
+        ctx.moveTo(-6, 40); ctx.lineTo(0, 66 + Math.random() * 10); ctx.lineTo(6, 40); ctx.fill();
       }
 
       ctx.fillStyle = "#e74c3c";
-      ctx.beginPath();
-      ctx.moveTo(-18, 35); ctx.lineTo(-34, 52); ctx.lineTo(-18, 5); ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(18, 35); ctx.lineTo(34, 52); ctx.lineTo(18, 5); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-18, 35); ctx.lineTo(-34, 52); ctx.lineTo(-18, 5); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(18, 35); ctx.lineTo(34, 52); ctx.lineTo(18, 5); ctx.fill();
 
       ctx.fillStyle = "#f5f6fa";
       ctx.fillRect(-18, -38, 36, 76);
 
       ctx.fillStyle = "#e74c3c";
-      ctx.beginPath();
-      ctx.moveTo(-18, -38); ctx.lineTo(0, -72); ctx.lineTo(18, -38); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-18, -38); ctx.lineTo(0, -72); ctx.lineTo(18, -38); ctx.fill();
 
       ctx.fillStyle = "#2f3640";
       ctx.beginPath(); ctx.arc(0, -6, 12, 0, Math.PI * 2); ctx.fill();
@@ -465,12 +482,7 @@
       ctx.beginPath(); ctx.arc(6, -23, 3, 0, Math.PI * 2); ctx.fill();
 
       ctx.fillStyle = "#e74c3c";
-      ctx.beginPath();
-      ctx.moveTo(-12, -30);
-      ctx.lineTo(12, -30);
-      ctx.lineTo(-4, -50);
-      ctx.closePath();
-      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-12, -30); ctx.lineTo(12, -30); ctx.lineTo(-4, -50); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(-13, -33, 26, 5);
       ctx.beginPath(); ctx.arc(-5, -51, 4, 0, Math.PI * 2); ctx.fill();
@@ -481,8 +493,8 @@
 
     function startIntro() {
       state.stage = "intro";
-      state.astroX = 150;
-      state.rocketY = 505;
+      state.astroX = W * 0.14;
+      state.rocketY = H - 175;
       clearControls();
       modalCard.style.display = "none";
       setBanner("НОВОГОДНИЙ КОСМОДРОМ", "Космонавт в праздничном колпаке направляется к ракете...");
@@ -500,8 +512,8 @@
       modalCard.style.display = "none";
       const count = state.visited.size;
       setBanner(
-        `КАРТА СОЛНЕЧНОЙ СИСТЕМЫ (Изучено: ${count} из ${PLANETS.length})`,
-        "Нажми на любую планету, чтобы приземлиться и выполнить новогоднюю миссию!"
+        `СОЛНЕЧНАЯ СИСТЕМА (${count} из ${PLANETS.length})`,
+        "Нажми на любую планету, чтобы приземлиться и выполнить миссию!"
       );
     }
 
@@ -512,21 +524,23 @@
       state.pointerDown = false;
       clearControls();
 
+      const a = getArena();
+
       if (p.task === "terminator") {
-        state.satX = 650;
+        state.satX = a.x + a.w * 0.5;
         state.satVx = -1.1;
         state.holdTime = 0;
         setBanner(
           `ТЫ ПРИЗЕМЛИЛСЯ НА ${p.acc.toUpperCase()}!`,
-          "Зажимай экран или кнопку мыши (тяга вправо) и отпускай, чтобы удержать спутник в зелёной зоне!"
+          "Зажимай экран/кнопку мыши (тяга вправо) и отпускай, чтобы удержать спутник в зелёной зоне!"
         );
       } else if (p.task === "lander") {
-        state.landerY = 150;
+        state.landerY = a.y + 35;
         state.landerVy = 0;
         state.landerFuel = 100;
         setBanner(
           `ТЫ ПРИЗЕМЛИЛСЯ НА ${p.acc.toUpperCase()}!`,
-          "Удерживай экран или кнопку мыши для торможения двигателями и мягко посади зонд на платформу!"
+          "Удерживай экран/кнопку мыши для торможения двигателями и мягко посади зонд на платформу!"
         );
       } else if (p.task === "orbit_shield") {
         state.spaceObjs = [];
@@ -538,7 +552,7 @@
         state.freqUser = 1.0;
         state.ampUser = 20;
         state.freqTarget = [2.0, 2.5, 3.0][Math.floor(Math.random() * 3)];
-        state.ampTarget = [40, 50, 60][Math.floor(Math.random() * 3)];
+        state.ampTarget = [35, 45, 55][Math.floor(Math.random() * 3)];
         setBanner(
           `ТЫ ПРИЗЕМЛИЛСЯ НА ${p.acc.toUpperCase()}!`,
           "Настрой связь с марсоходом: кнопками внизу совмести жёлтую волну с зелёной!"
@@ -550,8 +564,8 @@
       } else if (p.task === "gravity_assist") {
         state.probeAngle = 35;
         state.probeActive = false;
-        state.probeX = 370;
-        state.probeY = 460;
+        state.probeX = a.x + 35;
+        state.probeY = a.y + a.h - 35;
         state.probeTrail = [];
         setBanner(
           `ТЫ ПРИЗЕМЛИЛСЯ НА ${p.acc.toUpperCase()}!`,
@@ -562,8 +576,9 @@
         addControlBtn("ПУСК ЗОНДА!", () => {
           if (!state.probeActive) {
             const rad = (state.probeAngle * Math.PI) / 180;
-            state.probeVx = Math.cos(rad) * 7.8;
-            state.probeVy = -Math.sin(rad) * 7.8;
+            const speed = IS_MOBILE ? 6.4 : 7.8;
+            state.probeVx = Math.cos(rad) * speed;
+            state.probeVy = -Math.sin(rad) * speed;
             state.probeTrail = [{ x: state.probeX, y: state.probeY }];
             state.probeActive = true;
           }
@@ -578,8 +593,8 @@
         addControlBtn("ЗАФИКСИРОВАТЬ КОЛЬЦО", lockSaturnRing, true);
       } else if (p.task === "uranus_tilt") {
         state.uranusTilt = 0;
-        state.ballX = 425;
-        state.ballY = 245;
+        state.ballX = a.x + 45;
+        state.ballY = a.y + 45;
         state.ballVx = 0;
         state.ballVy = 0;
         setBanner(
@@ -590,7 +605,7 @@
         addControlBtn("Наклон вправо ▶", () => { state.uranusTilt = (state.uranusTilt + 30) % 360; });
       } else if (p.task === "neptune_rain") {
         state.falling = [];
-        state.trapX = 640;
+        state.trapX = a.x + a.w * 0.5;
         setBanner(
           `ТЫ ПРИЗЕМЛИЛСЯ НА ${p.acc.toUpperCase()}!`,
           "Двигай пальцем или мышкой ловушку внизу и собери 6 алмазов, уворачиваясь от вьюги!"
@@ -600,7 +615,7 @@
 
     function adjustMarsWave(df, da) {
       state.freqUser = Math.max(0.5, Math.min(4.0, state.freqUser + df));
-      state.ampUser = Math.max(10, Math.min(70, state.ampUser + da));
+      state.ampUser = Math.max(10, Math.min(65, state.ampUser + da));
       if (Math.abs(state.freqUser - state.freqTarget) < 0.1 && Math.abs(state.ampUser - state.ampTarget) < 1) {
         setTimeout(completePlanet, 300);
       }
@@ -610,7 +625,7 @@
       for (let i = 0; i < 3; i++) {
         if (!state.ringsLocked[i]) {
           const diff = Math.abs(((state.ringsAngle[i] - 270 + 540) % 360) - 180);
-          if (diff <= 28) {
+          if (diff <= 30) {
             state.ringsAngle[i] = 270;
             state.ringsLocked[i] = true;
           }
@@ -658,29 +673,34 @@
     // --- ОТРИСОВКА КАЖДОЙ СЦЕНЫ ---
 
     function renderIntroAndLaunch() {
-      drawBackground("#060812", true);
-      ctx.fillStyle = "#dfe6e9";
-      ctx.fillRect(0, 560, W, 140);
-      ctx.fillStyle = "#7f8fa6";
-      ctx.fillRect(540, 545, 120, 15);
+      drawBackground("#060812");
+      const groundY = H - 120;
+      const rx = IS_MOBILE ? W * 0.68 : W * 0.62;
+      const treeX = IS_MOBILE ? W * 0.25 : W * 0.38;
 
-      drawNewYearTree(390, 540, 1.15);
+      ctx.fillStyle = "#dfe6e9";
+      ctx.fillRect(0, groundY, W, 120);
+      ctx.fillStyle = "#7f8fa6";
+      ctx.fillRect(rx - 55, groundY - 14, 110, 14);
+
+      drawNewYearTree(treeX, groundY - 20, IS_MOBILE ? 1.0 : 1.15);
 
       if (state.stage === "intro") {
-        drawRocket(600, 505, 1.0, false);
-        if (state.astroX < 560) {
-          state.astroX += 5.5;
+        drawRocket(rx, groundY - 54, 1.0, false);
+        if (state.astroX < rx - 42) {
+          state.astroX += IS_MOBILE ? 3.5 : 5.5;
           const bounce = Math.abs((state.astroX % 20) - 10) * 0.6;
-          drawAstronaut(state.astroX, 540 - bounce, 1.0, false);
+          drawAstronaut(state.astroX, groundY - 20 - bounce, 1.0, false);
         } else {
           state.stage = "ready";
+          state.rocketY = groundY - 54;
           setBanner("КОСМОНАВТ НА БОРТУ!", "Нажми на РАКЕТУ, чтобы начать новогоднее путешествие!");
         }
       } else if (state.stage === "ready") {
-        drawRocket(600, 505, 1.0, false);
+        drawRocket(rx, groundY - 54, 1.0, false);
       } else if (state.stage === "launching") {
-        const shake = state.rocketY > 320 ? (Math.random() - 0.5) * 8 : 0;
-        drawRocket(600 + shake, state.rocketY, 1.0, true);
+        const shake = state.rocketY > groundY - 180 ? (Math.random() - 0.5) * 8 : 0;
+        drawRocket(rx + shake, state.rocketY, 1.0, true);
         state.rocketY -= 12;
         if (state.rocketY < -100) {
           openSpaceMap();
@@ -689,119 +709,162 @@
     }
 
     function renderSpaceMap() {
-      drawBackground("#060812", true);
+      drawBackground("#060812");
 
+      // Солнце (на телефоне сверху по центру, на ПК слева)
+      const sunX = IS_MOBILE ? W * 0.5 : -5;
+      const sunY = IS_MOBILE ? 78 : H * 0.5;
+      const sunR = IS_MOBILE ? 55 : 90;
       ctx.fillStyle = "#e67e22";
-      ctx.beginPath(); ctx.arc(-5, 350, 90, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#f1c40f";
-      ctx.beginPath(); ctx.arc(-5, 350, 72, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sunX, sunY, sunR * 0.8, 0, Math.PI * 2); ctx.fill();
+
+      // Пунктирный маршрут змейкой на мобильных
+      if (IS_MOBILE) {
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        PLANETS.forEach((p, idx) => {
+          const pos = getPlanetPos(p);
+          if (idx === 0) ctx.moveTo(pos.x, pos.y);
+          else ctx.lineTo(pos.x, pos.y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
 
       for (const p of PLANETS) {
+        const pos = getPlanetPos(p);
         const isVisited = state.visited.has(p.nom);
+
         ctx.strokeStyle = "#1e272e";
         ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 7, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(pos.x, pos.y, pos.r + 7, 0, Math.PI * 2); ctx.stroke();
 
         if (p.nom === "Сатурн") {
           ctx.strokeStyle = "#d1ccc0";
           ctx.lineWidth = 5;
           ctx.beginPath();
-          ctx.moveTo(p.x - p.r - 18, p.y + 6);
-          ctx.lineTo(p.x + p.r + 18, p.y - 6);
+          ctx.moveTo(pos.x - pos.r - 18, pos.y + 6);
+          ctx.lineTo(pos.x + pos.r + 18, pos.y - 6);
           ctx.stroke();
         }
 
         ctx.fillStyle = p.c1;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(pos.x, pos.y, pos.r, 0, Math.PI * 2); ctx.fill();
 
         ctx.fillStyle = p.c2;
-        ctx.beginPath(); ctx.arc(p.x - p.r * 0.25, p.y - p.r * 0.2, p.r * 0.45, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(p.x + p.r * 0.3, p.y + p.r * 0.25, p.r * 0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(pos.x - pos.r * 0.25, pos.y - pos.r * 0.2, pos.r * 0.45, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(pos.x + pos.r * 0.3, pos.y + pos.r * 0.25, pos.r * 0.3, 0, Math.PI * 2); ctx.fill();
 
-        ctx.font = "bold 14px Arial";
+        ctx.font = IS_MOBILE ? "bold 16px Arial" : "bold 15px Arial";
         ctx.textAlign = "center";
         ctx.fillStyle = isVisited ? "#2ecc71" : "#ffffff";
-        ctx.fillText(isVisited ? `✓ ${p.nom}` : p.nom, p.x, p.y + p.r + 22);
+        ctx.fillText(isVisited ? `✓ ${p.nom}` : p.nom, pos.x, pos.y + pos.r + 22);
       }
 
-      drawRocket(490, 350, 0.65, false);
+      if (!IS_MOBILE) {
+        drawRocket(W * 0.5, H * 0.5, 0.65, false);
+      }
     }
 
     function renderPlanetScene() {
       const p = state.currentPlanet;
-      drawBackground(p.sky, true);
+      const a = getArena();
+      drawBackground(p.sky);
 
+      const groundY = IS_MOBILE ? H - 155 : H - 165;
       ctx.fillStyle = p.c2;
-      ctx.beginPath(); ctx.arc(190, 530, 130, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(770, 540, 150, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(W * 0.2, groundY + 10, 110, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(W * 0.8, groundY + 20, 130, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = p.ground;
-      ctx.fillRect(0, 520, W, 180);
+      ctx.fillRect(0, groundY, W, H - groundY);
 
-      drawRocket(140, 465, 1.0, false);
-      drawAstronaut(235, 500, 1.1, false);
-      drawNewYearTree(75, 500, 0.65);
+      // Декор базы: на ПК слева, на мобильном компактно внизу по краям
+      if (IS_MOBILE) {
+        drawRocket(55, groundY - 38, 0.72, false);
+        drawAstronaut(118, groundY - 14, 0.8, false);
+        drawNewYearTree(W - 48, groundY - 14, 0.55);
+      } else {
+        drawRocket(140, groundY - 55, 1.0, false);
+        drawAstronaut(235, groundY - 20, 1.1, false);
+        drawNewYearTree(75, groundY - 20, 0.65);
+      }
 
       if (p.task === "terminator") {
-        ctx.fillStyle = "#192a56"; ctx.fillRect(360, 220, 260, 220);
-        ctx.fillStyle = "#e67e22"; ctx.fillRect(680, 220, 250, 220);
-        ctx.fillStyle = "#27ae60"; ctx.fillRect(620, 220, 60, 220);
-        ctx.strokeStyle = "#2ecc71"; ctx.lineWidth = 2; ctx.strokeRect(620, 220, 60, 220);
+        const boxY = a.y + 40;
+        const boxH = Math.min(220, a.h - 50);
+        const leftW = a.w * 0.43;
+        const midW = a.w * 0.14;
+        const rightW = a.w * 0.43;
+        const midX = a.x + leftW;
 
-        ctx.font = "bold 13px Arial"; ctx.textAlign = "center";
-        ctx.fillStyle = "#74b9ff"; ctx.fillText("ХОЛОД (-180°C)", 490, 415);
-        ctx.fillStyle = "#ffeaa7"; ctx.fillText("ЖАРА (+430°C)", 805, 415);
-        ctx.fillStyle = "#ffffff"; ctx.fillText("ТЕРМИНАТОР", 650, 245);
+        ctx.fillStyle = "#192a56"; ctx.fillRect(a.x, boxY, leftW, boxH);
+        ctx.fillStyle = "#e67e22"; ctx.fillRect(midX + midW, boxY, rightW, boxH);
+        ctx.fillStyle = "#27ae60"; ctx.fillRect(midX, boxY, midW, boxH);
+        ctx.strokeStyle = "#2ecc71"; ctx.lineWidth = 2; ctx.strokeRect(midX, boxY, midW, boxH);
 
-        if (state.pointerDown) state.satVx += 0.55;
-        else state.satVx -= 0.45;
-        state.satVx = Math.max(-5.0, Math.min(5.0, state.satVx));
-        state.satX = Math.max(390, Math.min(900, state.satX + state.satVx));
+        ctx.font = "bold 12px Arial"; ctx.textAlign = "center";
+        ctx.fillStyle = "#74b9ff"; ctx.fillText("ХОЛОД", a.x + leftW * 0.5, boxY + boxH - 14);
+        ctx.fillStyle = "#ffeaa7"; ctx.fillText("ЖАРА", midX + midW + rightW * 0.5, boxY + boxH - 14);
+        ctx.fillStyle = "#ffffff"; ctx.fillText("ЗОНА", midX + midW * 0.5, boxY + 20);
 
-        ctx.fillStyle = "#3498db"; ctx.fillRect(state.satX - 34, 324, 68, 12);
-        ctx.fillStyle = "#ecf0f1"; ctx.fillRect(state.satX - 10, 318, 20, 24);
+        if (state.pointerDown) state.satVx += 0.5;
+        else state.satVx -= 0.42;
+        state.satVx = Math.max(-4.5, Math.min(4.5, state.satVx));
+        state.satX = Math.max(a.x + 30, Math.min(a.x + a.w - 30, state.satX + state.satVx));
 
-        if (state.satX >= 615 && state.satX <= 685) state.holdTime += 0.04;
+        const satY = boxY + boxH * 0.5;
+        ctx.fillStyle = "#3498db"; ctx.fillRect(state.satX - 30, satY - 6, 60, 12);
+        ctx.fillStyle = "#ecf0f1"; ctx.fillRect(state.satX - 9, satY - 11, 18, 22);
+
+        if (state.satX >= midX - 6 && state.satX <= midX + midW + 6) state.holdTime += 0.04;
         else state.holdTime = Math.max(0, state.holdTime - 0.02);
 
-        ctx.fillStyle = "#2d3436"; ctx.fillRect(520, 175, 260, 22);
-        ctx.fillStyle = "#2ecc71"; ctx.fillRect(520, 175, 260 * Math.min(1, state.holdTime / 3.8), 22);
-        ctx.strokeStyle = "#ffffff"; ctx.strokeRect(520, 175, 260, 22);
+        const barW = Math.min(260, a.w - 20);
+        const barX = a.x + (a.w - barW) * 0.5;
+        ctx.fillStyle = "#2d3436"; ctx.fillRect(barX, a.y + 5, barW, 20);
+        ctx.fillStyle = "#2ecc71"; ctx.fillRect(barX, a.y + 5, barW * Math.min(1, state.holdTime / 3.6), 20);
+        ctx.strokeStyle = "#ffffff"; ctx.strokeRect(barX, a.y + 5, barW, 20);
 
-        if (state.holdTime >= 3.8) completePlanet();
+        if (state.holdTime >= 3.6) completePlanet();
 
       } else if (p.task === "lander") {
-        ctx.fillStyle = "#f1c40f"; ctx.fillRect(580, 520, 140, 14);
-        const lx = 650, ly = state.landerY;
+        const padX = a.x + a.w * 0.5;
+        ctx.fillStyle = "#f1c40f"; ctx.fillRect(padX - 65, groundY, 130, 14);
+        const ly = state.landerY;
 
         if (state.pointerDown && state.landerFuel > 0) {
-          state.landerVy -= 0.55;
-          state.landerFuel = Math.max(0, state.landerFuel - 0.75);
+          state.landerVy -= 0.52;
+          state.landerFuel = Math.max(0, state.landerFuel - 0.7);
           ctx.fillStyle = "#ff7675";
           ctx.beginPath();
-          ctx.moveTo(lx - 10, ly + 18); ctx.lineTo(lx, ly + 50 + Math.random() * 10); ctx.lineTo(lx + 10, ly + 18);
+          ctx.moveTo(padX - 10, ly + 18); ctx.lineTo(padX, ly + 48 + Math.random() * 10); ctx.lineTo(padX + 10, ly + 18);
           ctx.fill();
         } else {
-          state.landerVy += 0.28;
+          state.landerVy += 0.26;
         }
         state.landerY += state.landerVy;
 
-        ctx.fillStyle = "#dfe6e9"; ctx.fillRect(lx - 18, ly - 16, 36, 32);
+        ctx.fillStyle = "#dfe6e9"; ctx.fillRect(padX - 18, ly - 16, 36, 32);
         ctx.strokeStyle = "#b2bec3"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(lx - 14, ly + 16); ctx.lineTo(lx - 24, ly + 26); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(lx + 14, ly + 16); ctx.lineTo(lx + 24, ly + 26); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(padX - 14, ly + 16); ctx.lineTo(padX - 24, ly + 26); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(padX + 14, ly + 16); ctx.lineTo(padX + 24, ly + 26); ctx.stroke();
 
         const spd = Math.abs(state.landerVy);
-        ctx.font = "bold 15px Arial"; ctx.textAlign = "center";
+        ctx.font = "bold 14px Arial"; ctx.textAlign = "center";
         ctx.fillStyle = spd > 4.6 ? "#ff7675" : "#2ecc71";
-        ctx.fillText(`Скорость: ${spd.toFixed(1)} м/с (Нужно < 4.6)`, 825, 240);
+        ctx.fillText(`Скорость: ${spd.toFixed(1)} м/с (< 4.6)`, padX, a.y + 20);
         ctx.fillStyle = "#ffeaa7";
-        ctx.fillText(`Топливо: ${Math.round(state.landerFuel)}%`, 825, 270);
+        ctx.fillText(`Топливо: ${Math.round(state.landerFuel)}%`, padX, a.y + 42);
 
-        if (state.landerY >= 494) {
+        if (state.landerY >= groundY - 26) {
           if (spd <= 4.6) {
             completePlanet();
           } else {
-            state.landerY = 150;
+            state.landerY = a.y + 35;
             state.landerVy = 0;
             state.landerFuel = 100;
             setBanner("СЛИШКОМ БЫСТРО! ПОПРОБУЙ СНОВА!", "Удерживай экран или кнопку мыши перед посадкой!");
@@ -809,40 +872,41 @@
         }
 
       } else if (p.task === "orbit_shield") {
-        const cx = 640, cy = 340;
+        const cx = a.x + a.w * 0.5, cy = a.y + a.h * 0.52;
         const dx = state.pointerX - cx, dy = state.pointerY - cy;
         state.shieldAngle = Math.atan2(dy, dx);
 
-        ctx.fillStyle = "#2e86de"; ctx.beginPath(); ctx.arc(cx, cy, 44, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#2ecc71"; ctx.beginPath(); ctx.arc(cx - 12, cy - 10, 18, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 15, cy + 12, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#2e86de"; ctx.beginPath(); ctx.arc(cx, cy, 40, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#2ecc71"; ctx.beginPath(); ctx.arc(cx - 10, cy - 8, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 14, cy + 10, 12, 0, Math.PI * 2); ctx.fill();
 
         ctx.strokeStyle = "#00cec9"; ctx.lineWidth = 8; ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.arc(cx, cy, 70, state.shieldAngle - 0.65, state.shieldAngle + 0.65);
+        ctx.arc(cx, cy, 66, state.shieldAngle - 0.7, state.shieldAngle + 0.7);
         ctx.stroke();
 
         if (Math.random() < 0.045) {
           const ang = Math.random() * Math.PI * 2;
+          const spawnR = Math.min(a.w, a.h) * 0.48;
           state.spaceObjs.push({
-            x: cx + Math.cos(ang) * 260,
-            y: cy + Math.sin(ang) * 260,
+            x: cx + Math.cos(ang) * spawnR,
+            y: cy + Math.sin(ang) * spawnR,
             ang,
-            kind: Math.random() < 0.48 ? "beacon" : "meteor"
+            kind: Math.random() < 0.5 ? "beacon" : "meteor"
           });
         }
 
         const nextObjs = [];
         for (const o of state.spaceObjs) {
-          o.x -= Math.cos(o.ang) * 4.5;
-          o.y -= Math.sin(o.ang) * 4.5;
+          o.x -= Math.cos(o.ang) * 3.8;
+          o.y -= Math.sin(o.ang) * 3.8;
           const d = Math.hypot(o.x - cx, o.y - cy);
 
-          if (d >= 60 && d <= 80) {
+          if (d >= 56 && d <= 76) {
             let diff = Math.abs(((o.ang - state.shieldAngle + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
-            if (diff <= 0.68) continue;
+            if (diff <= 0.72) continue;
           }
-          if (d <= 44) {
+          if (d <= 40) {
             if (o.kind === "beacon") state.progress++;
             else state.progress = Math.max(0, state.progress - 1);
             continue;
@@ -853,53 +917,64 @@
         }
         state.spaceObjs = nextObjs;
 
-        ctx.font = "bold 17px Arial"; ctx.fillStyle = "#81ecec"; ctx.textAlign = "center";
-        ctx.fillText(`Принято маяков: ${state.progress} из 4`, cx, 130);
+        ctx.font = "bold 16px Arial"; ctx.fillStyle = "#81ecec"; ctx.textAlign = "center";
+        ctx.fillText(`Принято маяков: ${state.progress} из 4`, cx, a.y + 18);
         if (state.progress >= 4) completePlanet();
 
       } else if (p.task === "mars_wave") {
-        ctx.fillStyle = "#0a0e1a"; ctx.fillRect(380, 210, 380, 160);
-        ctx.strokeStyle = "#74b9ff"; ctx.lineWidth = 2; ctx.strokeRect(380, 210, 380, 160);
+        const boxW = Math.min(380, a.w - 10);
+        const boxX = a.x + (a.w - boxW) * 0.5;
+        const boxY = a.y + 30;
+        const boxH = 160;
+
+        ctx.fillStyle = "#0a0e1a"; ctx.fillRect(boxX, boxY, boxW, boxH);
+        ctx.strokeStyle = "#74b9ff"; ctx.lineWidth = 2; ctx.strokeRect(boxX, boxY, boxW, boxH);
 
         const drawWave = (freq, amp, color) => {
           ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.beginPath();
-          for (let px = 0; px <= 360; px += 6) {
-            const t = (px / 360) * Math.PI * 2;
-            const py = 290 - amp * Math.sin(freq * t);
-            if (px === 0) ctx.moveTo(390 + px, py);
-            else ctx.lineTo(390 + px, py);
+          for (let px = 0; px <= boxW - 20; px += 6) {
+            const t = (px / (boxW - 20)) * Math.PI * 2;
+            const py = boxY + boxH * 0.5 - amp * Math.sin(freq * t);
+            if (px === 0) ctx.moveTo(boxX + 10 + px, py);
+            else ctx.lineTo(boxX + 10 + px, py);
           }
           ctx.stroke();
         };
         drawWave(state.freqTarget, state.ampTarget, "#2ecc71");
         drawWave(state.freqUser, state.ampUser, "#f1c40f");
 
-        ctx.fillStyle = "#ecf0f1"; ctx.fillRect(810, 480, 65, 28);
+        // Марсоход
+        const rx = boxX + boxW * 0.5 - 32;
+        ctx.fillStyle = "#ecf0f1"; ctx.fillRect(rx, groundY - 36, 64, 28);
         ctx.fillStyle = "#2d3436";
-        ctx.beginPath(); ctx.arc(825, 512, 8, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(860, 512, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(rx + 15, groundY - 4, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(rx + 48, groundY - 4, 8, 0, Math.PI * 2); ctx.fill();
 
       } else if (p.task === "gravity_assist") {
-        const jx = 630, jy = 310, tx = 840, ty = 195;
-        ctx.strokeStyle = "#636e72"; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(jx, jy, 115, 0, Math.PI * 2); ctx.stroke();
+        const jx = a.x + a.w * 0.52, jy = a.y + a.h * 0.5;
+        const tx = a.x + a.w - 45, ty = a.y + 50;
+        const startX = a.x + 35, startY = a.y + a.h - 35;
 
-        ctx.fillStyle = "#d35400"; ctx.beginPath(); ctx.arc(jx, jy, 48, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#f39c12"; ctx.beginPath(); ctx.arc(jx - 12, jy - 12, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#636e72"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(jx, jy, 95, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.fillStyle = "#d35400"; ctx.beginPath(); ctx.arc(jx, jy, 40, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f39c12"; ctx.beginPath(); ctx.arc(jx - 10, jy - 10, 15, 0, Math.PI * 2); ctx.fill();
 
         ctx.fillStyle = "#2ecc71"; ctx.beginPath(); ctx.arc(tx, ty, 20, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(tx, ty, 8, 0, Math.PI * 2); ctx.fill();
-        ctx.font = "bold 13px Arial"; ctx.fillStyle = "#2ecc71"; ctx.fillText("ЦЕЛЬ", tx, ty - 26);
+        ctx.font = "bold 12px Arial"; ctx.fillStyle = "#2ecc71"; ctx.textAlign = "center";
+        ctx.fillText("ЦЕЛЬ", tx, ty - 24);
 
         if (state.probeActive) {
           const dx = jx - state.probeX, dy = jy - state.probeY;
           const dist = Math.hypot(dx, dy);
-          if (dist < 50 || state.probeX < 320 || state.probeX > 960 || state.probeY < 90 || state.probeY > 540) {
+          if (dist < 42 || state.probeX < a.x - 10 || state.probeX > a.x + a.w + 10 || state.probeY < a.y - 10 || state.probeY > a.y + a.h + 10) {
             state.probeActive = false;
-            state.probeX = 370; state.probeY = 460; state.probeTrail = [];
+            state.probeX = startX; state.probeY = startY; state.probeTrail = [];
             setBanner("ЗОНД СБИЛСЯ С КУРСА!", "Подбери другой угол и запусти снова!");
           } else {
-            const force = 1100 / (dist * dist);
+            const force = 950 / (dist * dist);
             state.probeVx += (dx / dist) * force;
             state.probeVy += (dy / dist) * force;
             state.probeX += state.probeVx;
@@ -922,20 +997,21 @@
           const rad = (state.probeAngle * Math.PI) / 180;
           ctx.strokeStyle = "#f1c40f"; ctx.lineWidth = 3; ctx.beginPath();
           ctx.moveTo(state.probeX, state.probeY);
-          ctx.lineTo(state.probeX + Math.cos(rad) * 55, state.probeY - Math.sin(rad) * 55);
+          ctx.lineTo(state.probeX + Math.cos(rad) * 50, state.probeY - Math.sin(rad) * 50);
           ctx.stroke();
         }
 
       } else if (p.task === "ring_align") {
-        const cx = 640, cy = 330;
-        ctx.fillStyle = "#f7d794"; ctx.beginPath(); ctx.arc(cx, cy, 28, 0, Math.PI * 2); ctx.fill();
+        const cx = a.x + a.w * 0.5, cy = a.y + a.h * 0.5;
+        ctx.fillStyle = "#f7d794"; ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.fill();
 
-        const radii = [75, 110, 145];
+        const maxR = Math.min(a.w, a.h) * 0.44;
+        const radii = [maxR * 0.52, maxR * 0.76, maxR];
         const cols = ["#81ecec", "#ffeaa7", "#a29bfe"];
-        const speeds = [5.5, -7.0, 8.5];
+        const speeds = [4.5, -5.8, 7.0];
 
         ctx.strokeStyle = "#2ecc71"; ctx.lineWidth = 3; ctx.beginPath();
-        ctx.moveTo(cx, cy - 55); ctx.lineTo(cx, cy - 165); ctx.stroke();
+        ctx.moveTo(cx, cy - radii[0] + 12); ctx.lineTo(cx, cy - radii[2] - 14); ctx.stroke();
 
         for (let i = 0; i < 3; i++) {
           if (!state.ringsLocked[i]) state.ringsAngle[i] = (state.ringsAngle[i] + speeds[i] + 360) % 360;
@@ -951,57 +1027,68 @@
         }
 
       } else if (p.task === "uranus_tilt") {
-        ctx.fillStyle = "#0c2461"; ctx.fillRect(380, 190, 460, 260);
-        ctx.strokeStyle = "#7ed6df"; ctx.lineWidth = 2; ctx.strokeRect(380, 190, 460, 260);
+        const boxW = Math.min(440, a.w - 10);
+        const boxH = Math.min(250, a.h - 30);
+        const boxX = a.x + (a.w - boxW) * 0.5;
+        const boxY = a.y + 20;
+
+        ctx.fillStyle = "#0c2461"; ctx.fillRect(boxX, boxY, boxW, boxH);
+        ctx.strokeStyle = "#7ed6df"; ctx.lineWidth = 2; ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+        const wall1X = boxX + boxW * 0.3;
+        const wall2X = boxX + boxW * 0.65;
+        const wallH = boxH * 0.64;
 
         ctx.fillStyle = "#38ada9";
-        ctx.fillRect(510, 190, 25, 170);
-        ctx.fillRect(670, 290, 25, 160);
+        ctx.fillRect(wall1X, boxY, 20, wallH);
+        ctx.fillRect(wall2X, boxY + boxH - wallH, 20, wallH);
 
-        ctx.fillStyle = "#2ecc71"; ctx.fillRect(760, 205, 65, 65);
-        ctx.strokeStyle = "#ffffff"; ctx.strokeRect(760, 205, 65, 65);
-        ctx.font = "bold 12px Arial"; ctx.fillStyle = "#070913"; ctx.textAlign = "center";
-        ctx.fillText("ЦЕЛЬ", 792, 242);
+        const goalX = boxX + boxW - 65;
+        const goalY = boxY + 12;
+        ctx.fillStyle = "#2ecc71"; ctx.fillRect(goalX, goalY, 55, 55);
+        ctx.strokeStyle = "#ffffff"; ctx.strokeRect(goalX, goalY, 55, 55);
+        ctx.font = "bold 11px Arial"; ctx.fillStyle = "#070913"; ctx.textAlign = "center";
+        ctx.fillText("ЦЕЛЬ", goalX + 27, goalY + 32);
 
         const rad = (state.uranusTilt * Math.PI) / 180;
-        state.ballVx += Math.sin(rad) * 0.65;
-        state.ballVy += Math.cos(rad) * 0.65;
+        state.ballVx += Math.sin(rad) * 0.6;
+        state.ballVy += Math.cos(rad) * 0.6;
         state.ballVx *= 0.93;
         state.ballVy *= 0.93;
 
         let nx = state.ballX + state.ballVx;
         let ny = state.ballY + state.ballVy;
 
-        if (nx < 394) { nx = 394; state.ballVx = 0; }
-        if (nx > 826) { nx = 826; state.ballVx = 0; }
-        if (ny < 204) { ny = 204; state.ballVy = 0; }
-        if (ny > 436) { ny = 436; state.ballVy = 0; }
+        if (nx < boxX + 14) { nx = boxX + 14; state.ballVx = 0; }
+        if (nx > boxX + boxW - 14) { nx = boxX + boxW - 14; state.ballVx = 0; }
+        if (ny < boxY + 14) { ny = boxY + 14; state.ballVy = 0; }
+        if (ny > boxY + boxH - 14) { ny = boxY + boxH - 14; state.ballVy = 0; }
 
-        if (nx >= 498 && nx <= 548 && ny <= 372) { nx = state.ballX; state.ballVx = 0; }
-        if (nx >= 658 && nx <= 708 && ny >= 278) { nx = state.ballX; state.ballVx = 0; }
+        if (nx >= wall1X - 12 && nx <= wall1X + 32 && ny <= boxY + wallH + 10) { nx = state.ballX; state.ballVx = 0; }
+        if (nx >= wall2X - 12 && nx <= wall2X + 32 && ny >= boxY + boxH - wallH - 10) { nx = state.ballX; state.ballVx = 0; }
 
         state.ballX = nx; state.ballY = ny;
 
-        ctx.fillStyle = "#f1c40f"; ctx.beginPath(); ctx.arc(nx, ny, 13, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(nx - 3, ny - 3, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f1c40f"; ctx.beginPath(); ctx.arc(nx, ny, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(nx - 3, ny - 3, 4, 0, Math.PI * 2); ctx.fill();
 
-        ctx.font = "bold 15px Arial"; ctx.fillStyle = "#81ecec";
-        ctx.fillText(`Ось: ${Math.round(state.uranusTilt)}°`, 895, 320);
+        ctx.font = "bold 14px Arial"; ctx.fillStyle = "#81ecec";
+        ctx.fillText(`Наклон оси: ${Math.round(state.uranusTilt)}°`, boxX + boxW * 0.5, boxY + boxH + 22);
 
-        if (nx >= 755 && nx <= 830 && ny >= 200 && ny <= 275) completePlanet();
+        if (nx >= goalX - 5 && nx <= goalX + 60 && ny >= goalY - 5 && ny <= goalY + 60) completePlanet();
 
       } else if (p.task === "neptune_rain") {
-        const targetX = Math.max(380, Math.min(890, state.pointerX));
+        const targetX = Math.max(a.x + 42, Math.min(a.x + a.w - 42, state.pointerX));
         state.trapX += (targetX - state.trapX) * 0.35;
 
-        ctx.fillStyle = "#0984e3"; ctx.fillRect(state.trapX - 42, 492, 84, 24);
-        ctx.strokeStyle = "#74b9ff"; ctx.strokeRect(state.trapX - 42, 492, 84, 24);
+        ctx.fillStyle = "#0984e3"; ctx.fillRect(state.trapX - 42, groundY - 28, 84, 24);
+        ctx.strokeStyle = "#74b9ff"; ctx.strokeRect(state.trapX - 42, groundY - 28, 84, 24);
 
-        if (Math.random() < 0.085) {
+        if (Math.random() < 0.08) {
           state.falling.push({
-            x: 380 + Math.random() * 510,
-            y: 120,
-            vy: 8 + Math.random() * 5,
+            x: a.x + 20 + Math.random() * (a.w - 40),
+            y: a.y + 10,
+            vy: 6.5 + Math.random() * 4.5,
             kind: Math.random() < 0.62 ? "diamond" : "storm"
           });
         }
@@ -1009,12 +1096,12 @@
         const nextFall = [];
         for (const f of state.falling) {
           f.y += f.vy;
-          if (f.y >= 480 && f.y <= 515 && Math.abs(f.x - state.trapX) <= 48) {
+          if (f.y >= groundY - 38 && f.y <= groundY - 5 && Math.abs(f.x - state.trapX) <= 48) {
             if (f.kind === "diamond") state.progress++;
             else state.progress = Math.max(0, state.progress - 1);
             continue;
           }
-          if (f.y < 535) {
+          if (f.y < groundY + 10) {
             if (f.kind === "diamond") {
               ctx.fillStyle = "#00cec9";
               ctx.beginPath();
@@ -1028,26 +1115,28 @@
         }
         state.falling = nextFall;
 
-        ctx.font = "bold 17px Arial"; ctx.fillStyle = "#81ecec"; ctx.textAlign = "center";
-        ctx.fillText(`Собрано алмазов: ${state.progress} из 6`, 640, 145);
+        ctx.font = "bold 16px Arial"; ctx.fillStyle = "#81ecec"; ctx.textAlign = "center";
+        ctx.fillText(`Собрано алмазов: ${state.progress} из 6`, a.x + a.w * 0.5, a.y + 18);
         if (state.progress >= 6) completePlanet();
       }
     }
 
     function renderFinale() {
-      drawBackground("#050711", true);
-      drawRocket(200, 380, 1.1, false);
+      drawBackground("#050711");
+      const rx = IS_MOBILE ? W * 0.25 : W * 0.22;
+      const ry = H * 0.62;
+      drawRocket(rx, ry, IS_MOBILE ? 0.95 : 1.1, false);
 
       if (state.finaleProgress < 1) state.finaleProgress += 0.025;
-      const ax = 280 + state.finaleProgress * 210;
-      const ay = 365 - state.finaleProgress * 25;
-      drawAstronaut(ax, ay, 1.45, true);
+      const ax = rx + 70 + state.finaleProgress * (IS_MOBILE ? W * 0.35 : W * 0.22);
+      const ay = ry - 10 - state.finaleProgress * 20;
+      drawAstronaut(ax, ay, IS_MOBILE ? 1.3 : 1.45, true);
 
       if (Math.random() < 0.16) {
         const cols = ["#ff5252", "#ffeb3b", "#40c4ff", "#69f0ae", "#e040fb"];
         state.fireworks.push({
-          x: 100 + Math.random() * 780,
-          y: 110 + Math.random() * 360,
+          x: 40 + Math.random() * (W - 80),
+          y: 100 + Math.random() * (H * 0.55),
           size: 8 + Math.random() * 10,
           color: cols[Math.floor(Math.random() * cols.length)],
           life: 40
@@ -1059,17 +1148,24 @@
         return fw.life > 0;
       });
 
-      ctx.fillStyle = "rgba(19, 24, 43, 0.94)";
-      ctx.fillRect(100, 110, 780, 155);
+      const cardW = Math.min(760, W - 36);
+      const cardX = (W - cardW) * 0.5;
+      ctx.fillStyle = "rgba(19, 24, 43, 0.95)";
+      ctx.fillRect(cardX, 115, cardW, 145);
       ctx.strokeStyle = "#f1c40f"; ctx.lineWidth = 3;
-      ctx.strokeRect(100, 110, 780, 155);
+      ctx.strokeRect(cardX, 115, cardW, 145);
 
       ctx.textAlign = "center";
-      ctx.font = "bold 36px Arial"; ctx.fillStyle = "#f1c40f";
-      ctx.fillText("С НОВЫМ ГОДОМ! 🎄✨", W / 2, 178);
+      ctx.font = IS_MOBILE ? "bold 26px Arial" : "bold 36px Arial";
+      ctx.fillStyle = "#f1c40f";
+      ctx.fillText("С НОВЫМ ГОДОМ! 🎄✨", W * 0.5, 175);
 
-      ctx.font = "16px Arial"; ctx.fillStyle = "#ffffff";
-      ctx.fillText("Ты покорил всю Солнечную систему! Пусть новый год принесёт яркие открытия и чудеса!", W / 2, 226);
+      ctx.font = IS_MOBILE ? "14px Arial" : "16px Arial";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(
+        IS_MOBILE ? "Ты покорил всю Солнечную систему! Счастья и чудес!" : "Ты покорил всю Солнечную систему! Пусть новый год принесёт яркие открытия и чудеса!",
+        W * 0.5, 222
+      );
     }
 
     // --- ОБРАБОТКА КАСАНИЙ И МЫШИ ---
@@ -1085,12 +1181,15 @@
       state.pointerDown = true;
 
       if (state.stage === "ready") {
-        if (Math.abs(state.pointerX - 600) <= 55 && Math.abs(state.pointerY - 505) <= 90) {
+        const groundY = H - 120;
+        const rx = IS_MOBILE ? W * 0.68 : W * 0.62;
+        if (Math.abs(state.pointerX - rx) <= 60 && Math.abs(state.pointerY - (groundY - 54)) <= 95) {
           launchRocket();
         }
       } else if (state.stage === "space") {
         for (const p of PLANETS) {
-          if (Math.hypot(state.pointerX - p.x, state.pointerY - p.y) <= p.r + 24) {
+          const pos = getPlanetPos(p);
+          if (Math.hypot(state.pointerX - pos.x, state.pointerY - pos.y) <= pos.r + 26) {
             enterPlanet(p);
             break;
           }
