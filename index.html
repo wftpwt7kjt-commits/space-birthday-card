@@ -13,42 +13,48 @@
       -webkit-user-select: none;
       touch-action: none;
     }
-    body {
+    html, body {
+      width: 100%;
+      height: 100%;
       background: #050711;
       color: #ffffff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+    }
+    #viewport {
+      width: 100%;
+      height: 100%;
       display: flex;
       justify-content: center;
       align-items: center;
-      width: 100vw;
-      height: 100dvh;
-      overflow: hidden;
     }
     #game-wrap {
       position: relative;
-      width: 100%;
-      max-width: 980px;
-      aspect-ratio: 980 / 700;
-      max-height: 100dvh;
+      width: 980px;
+      height: 700px;
+      flex-shrink: 0;
       background: #060812;
       box-shadow: 0 0 40px rgba(0, 206, 201, 0.25);
+      transform-origin: center center;
       overflow: hidden;
     }
     canvas {
       display: block;
-      width: 100%;
-      height: 100%;
+      width: 980px;
+      height: 700px;
     }
     #banner {
       position: absolute;
-      top: 2%;
+      top: 14px;
       left: 50%;
       transform: translateX(-50%);
-      width: 92%;
-      background: rgba(18, 23, 43, 0.92);
+      width: 900px;
+      background: rgba(18, 23, 43, 0.94);
       border: 2px solid #f1c40f;
-      border-radius: 10px;
-      padding: 6px 10px;
+      border-radius: 12px;
+      padding: 10px 16px;
       text-align: center;
       pointer-events: none;
       z-index: 10;
@@ -56,49 +62,47 @@
     #banner-title {
       color: #f1c40f;
       font-weight: 800;
-      font-size: clamp(11px, 2.3vw, 17px);
-      margin-bottom: 2px;
+      font-size: 18px;
+      margin-bottom: 4px;
     }
     #banner-sub {
       color: #ecf0f1;
-      font-size: clamp(10px, 1.9vw, 13px);
-      line-height: 1.25;
+      font-size: 14px;
     }
     #modal-card {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 86%;
-      max-width: 540px;
+      width: 680px;
       background: rgba(21, 29, 54, 0.97);
       border: 3px solid #2ecc71;
-      border-radius: 14px;
-      padding: 16px 14px;
+      border-radius: 16px;
+      padding: 26px 24px;
       text-align: center;
       display: none;
       z-index: 20;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
     }
     #modal-title {
       color: #2ecc71;
-      font-size: clamp(13px, 2.8vw, 19px);
+      font-size: 20px;
       font-weight: 800;
-      margin-bottom: 8px;
+      margin-bottom: 12px;
     }
     #modal-text {
       color: #ffffff;
-      font-size: clamp(12px, 2.4vw, 15px);
-      line-height: 1.4;
-      margin-bottom: 14px;
+      font-size: 16px;
+      line-height: 1.45;
+      margin-bottom: 20px;
     }
     .btn {
       background: #2ecc71;
       color: #070913;
       border: 2px solid #ffffff;
-      border-radius: 9px;
-      padding: 8px 18px;
-      font-size: clamp(12px, 2.3vw, 15px);
+      border-radius: 10px;
+      padding: 12px 26px;
+      font-size: 16px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -107,23 +111,22 @@
     }
     #controls-bar {
       position: absolute;
-      bottom: 2.5%;
+      bottom: 22px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 14px;
       justify-content: center;
-      width: 94%;
+      width: 900px;
       z-index: 15;
     }
     .ctrl-btn {
       background: #2d3436;
       color: #ffffff;
       border: 2px solid #f1c40f;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: clamp(11px, 2.1vw, 14px);
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -138,27 +141,42 @@
   </style>
 </head>
 <body>
-  <div id="game-wrap">
-    <canvas id="canvas" width="980" height="700"></canvas>
+  <div id="viewport">
+    <div id="game-wrap">
+      <canvas id="canvas" width="980" height="700"></canvas>
 
-    <div id="banner">
-      <div id="banner-title">НОВОГОДНИЙ КОСМОДРОМ</div>
-      <div id="banner-sub">Космонавт в праздничном колпаке направляется к ракете...</div>
+      <div id="banner">
+        <div id="banner-title">НОВОГОДНИЙ КОСМОДРОМ</div>
+        <div id="banner-sub">Космонавт в праздничном колпаке направляется к ракете...</div>
+      </div>
+
+      <div id="modal-card">
+        <div id="modal-title">★ МИССИЯ ВЫПОЛНЕНА! ★</div>
+        <div id="modal-text">Пожелание</div>
+        <button class="btn" id="modal-btn">Вернуться в космос →</button>
+      </div>
+
+      <div id="controls-bar"></div>
     </div>
-
-    <div id="modal-card">
-      <div id="modal-title">★ МИССИЯ ВЫПОЛНЕНА! ★</div>
-      <div id="modal-text">Пожелание</div>
-      <button class="btn" id="modal-btn">Вернуться в космос →</button>
-    </div>
-
-    <div id="controls-bar"></div>
   </div>
 
   <script>
+    const viewport = document.getElementById("viewport");
+    const gameWrap = document.getElementById("game-wrap");
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d");
     const W = 980, H = 700;
+
+    // Автоматическое масштабирование сцены 980x700 под любой экран без искажений
+    function fitToScreen() {
+      const vw = viewport.clientWidth || window.innerWidth;
+      const vh = viewport.clientHeight || window.innerHeight;
+      const scale = Math.min(vw / W, vh / H);
+      gameWrap.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener("resize", fitToScreen);
+    window.addEventListener("orientationchange", () => setTimeout(fitToScreen, 100));
+    fitToScreen();
 
     const bannerTitle = document.getElementById("banner-title");
     const bannerSub = document.getElementById("banner-sub");
@@ -223,26 +241,17 @@
       pointerDown: false,
       progress: 0,
       lastFrameTime: 0,
-      // Интро / Ракета / Финал
       astroX: 160,
       rocketY: 505,
       finaleProgress: 0,
       fireworks: [],
-      // Меркурий
-      satX: 650, satVx: -1.0, holdTime: 0,
-      // Венера
+      satX: 650, satVx: -1.1, holdTime: 0,
       landerY: 160, landerVy: 0, landerFuel: 100,
-      // Земля
       shieldAngle: 0, spaceObjs: [],
-      // Марс
       freqUser: 1.0, ampUser: 20, freqTarget: 2.0, ampTarget: 50,
-      // Юпитер
       probeAngle: 35, probeActive: false, probeX: 370, probeY: 460, probeVx: 0, probeVy: 0, probeTrail: [],
-      // Сатурн
       ringsAngle: [20, 170, 280], ringsLocked: [false, false, false],
-      // Уран
       uranusTilt: 0, ballX: 425, ballY: 245, ballVx: 0, ballVy: 0,
-      // Нептун
       trapX: 640, falling: []
     };
 
@@ -290,8 +299,6 @@
       });
       controlsBar.appendChild(btn);
     }
-
-    // --- ОТРИСОВКА ФОНА И НОВОГОДНИХ ОБЪЕКТОВ ---
 
     function drawFourPointStar(x, y, size, color) {
       ctx.fillStyle = color;
@@ -457,7 +464,6 @@
       ctx.fillStyle = "#ffffff";
       ctx.beginPath(); ctx.arc(6, -23, 3, 0, Math.PI * 2); ctx.fill();
 
-      // Новогодний колпак
       ctx.fillStyle = "#e74c3c";
       ctx.beginPath();
       ctx.moveTo(-12, -30);
@@ -1095,7 +1101,6 @@
     canvas.addEventListener("pointermove", updatePointer);
     window.addEventListener("pointerup", () => { state.pointerDown = false; });
 
-    // Стабилизатор кадров: ровно ~30 FPS на любых экранах (60 Гц, 120 Гц, 144 Гц)
     function loop(timestamp) {
       requestAnimationFrame(loop);
       if (timestamp - state.lastFrameTime < 32) return;
@@ -1118,4 +1123,3 @@
   </script>
 </body>
 </html>
-
