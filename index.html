@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Космический Новый Год! ✨🚀</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    body {
+      background: #050711;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    #game-wrap {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      max-width: 980px;
+      max-height: 700px;
+      background: #060812;
+      box-shadow: 0 0 40px rgba(0, 206, 201, 0.25);
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92%;
+      background: rgba(18, 23, 43, 0.92);
+      border: 2px solid #f1c40f;
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    #banner-title {
+      color: #f1c40f;
+      font-weight: 800;
+      font-size: clamp(14px, 2.5vw, 18px);
+      margin-bottom: 4px;
+    }
+    #banner-sub {
+      color: #ecf0f1;
+      font-size: clamp(12px, 2vw, 14px);
+    }
+    #modal-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 88%;
+      max-width: 560px;
+      background: rgba(21, 29, 54, 0.96);
+      border: 3px solid #2ecc71;
+      border-radius: 16px;
+      padding: 22px 18px;
+      text-align: center;
+      display: none;
+      z-index: 20;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75);
+    }
+    #modal-title {
+      color: #2ecc71;
+      font-size: clamp(16px, 3vw, 20px);
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    #modal-text {
+      color: #ffffff;
+      font-size: clamp(14px, 2.5vw, 16px);
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+    .btn {
+      background: #2ecc71;
+      color: #070913;
+      border: 2px solid #ffffff;
+      border-radius: 10px;
+      padding: 10px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn:active {
+      transform: scale(0.96);
+    }
+    #controls-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 94%;
+      z-index: 15;
+    }
+    .ctrl-btn {
+      background: #2d3436;
+      color: #ffffff;
+      border: 2px solid #f1c40f;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ctrl-btn.primary {
+      background: #2ecc71;
+      color: #070913;
+      border-color: #ffffff;
+    }
+    .ctrl-btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="canvas" width="980" height="700"></canvas>
+
+    <div id="banner">
+      <div id="banner-title">НОВОГОДНИЙ КОСМОДРОМ</div>
+      <div id="banner-sub">Космонавт в праздничном колпаке направляется к ракете...</div>
+    </div>
+
+    <div id="modal-card">
+      <div id="modal-title">★ МИССИЯ ВЫПОЛНЕНА! ★</div>
+      <div id="modal-text">Пожелание</div>
+      <button class="btn" id="modal-btn">Вернуться в космос →</button>
+    </div>
+
+    <div id="controls-bar"></div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const W = 980, H = 700;
+
+    const bannerTitle = document.getElementById("banner-title");
+    const bannerSub = document.getElementById("banner-sub");
+    const modalCard = document.getElementById("modal-card");
+    const modalTitle = document.getElementById("modal-title");
+    const modalText = document.getElementById("modal-text");
+    const modalBtn = document.getElementById("modal-btn");
+    const controlsBar = document.getElementById("controls-bar");
+
+    const PLANETS = [
+      {
+        nom: "Меркурий", acc: "Меркурий", x: 145, y: 175, r: 20,
+        c1: "#9e9e9e", c2: "#616161", sky: "#101018", ground: "#595959", task: "terminator",
+        wish: "Идеальный баланс тепла и холода! Пусть в Новом году в душе всегда будет уют, гармония и спокойствие!"
+      },
+      {
+        nom: "Венера", acc: "Венеру", x: 280, y: 135, r: 26,
+        c1: "#f3c677", c2: "#d49a42", sky: "#26180a", ground: "#b57c2a", task: "lander",
+        wish: "Безупречная мягкая посадка! Пусть все новогодние желания сбываются легко, плавно и точно в срок!"
+      },
+      {
+        nom: "Земля", acc: "Землю", x: 425, y: 165, r: 28,
+        c1: "#2e86de", c2: "#2ecc71", sky: "#0b2545", ground: "#dff9fb", task: "orbit_shield",
+        wish: "Родная планета под защитой! Желаю в Новом году верных друзей, крепкого здоровья и ярких праздников!"
+      },
+      {
+        nom: "Марс", acc: "Марс", x: 585, y: 135, r: 24,
+        c1: "#e55039", c2: "#b71540", sky: "#290b08", ground: "#c0392b", task: "mars_wave",
+        wish: "Связь с новогодним марсоходом установлена! Пусть твои самые смелые идеи всегда находят отклик!"
+      },
+      {
+        nom: "Юпитер", acc: "Юпитер", x: 755, y: 185, r: 44,
+        c1: "#d35400", c2: "#f39c12", sky: "#211207", ground: "#a04000", task: "gravity_assist",
+        wish: "Точный гравитационный манёвр! Желаю в Новом году космического ускорения к большим победам!"
+      },
+      {
+        nom: "Сатурн", acc: "Сатурн", x: 235, y: 495, r: 36,
+        c1: "#f7d794", c2: "#cf6a87", sky: "#1c170d", ground: "#c8a96e", task: "ring_align",
+        wish: "Новогодние кольца откалиброваны! Пусть вокруг тебя весь год кружатся только радостные события!"
+      },
+      {
+        nom: "Уран", acc: "Уран", x: 460, y: 525, r: 30,
+        c1: "#7ed6df", c2: "#22a6b3", sky: "#0a2a36", ground: "#c7ecee", task: "uranus_tilt",
+        wish: "Нестандартный взгляд решает всё! Желаю в Новом году свежих идей, драйва и классных открытий!"
+      },
+      {
+        nom: "Нептун", acc: "Нептун", x: 700, y: 495, r: 29,
+        c1: "#30336b", c2: "#4834d4", sky: "#060821", ground: "#130f40", task: "neptune_rain",
+        wish: "Алмазный снегопад собран! Пусть Новый год принесёт богатство, удачу и исполнение всех мечтаний!"
+      }
+    ];
+
+    const state = {
+      stage: "intro",
+      visited: new Set(),
+      currentPlanet: null,
+      stars: [],
+      snow: [],
+      comet: null,
+      pointerX: W / 2,
+      pointerY: H / 2,
+      pointerDown: false,
+      progress: 0,
+      // Интро / Ракета / Финал
+      astroX: 160,
+      rocketY: 505,
+      finaleProgress: 0,
+      fireworks: [],
+      // Меркурий
+      satX: 650, satVx: -1.5, holdTime: 0,
+      // Венера
+      landerY: 160, landerVy: 0, landerFuel: 100,
+      // Земля
+      shieldAngle: 0, spaceObjs: [],
+      // Марс
+      freqUser: 1.0, ampUser: 20, freqTarget: 2.0, ampTarget: 50,
+      // Юпитер
+      probeAngle: 35, probeActive: false, probeX: 370, probeY: 460, probeVx: 0, probeVy: 0, probeTrail: [],
+      // Сатурн
+      ringsAngle: [20, 170, 280], ringsLocked: [false, false, false],
+      // Уран
+      uranusTilt: 0, ballX: 425, ballY: 245, ballVx: 0, ballVy: 0,
+      // Нептун
+      trapX: 640, falling: []
+    };
+
+    function initStarsAndSnow() {
+      const colors = ["#ffffff", "#ffeaa7", "#81ecec", "#a29bfe", "#fab1a0"];
+      state.stars = [];
+      for (let i = 0; i < 95; i++) {
+        state.stars.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          size: i % 3 === 0 ? 5 + Math.random() * 6 : 1.5,
+          fourPoint: i % 3 === 0,
+          color: colors[i % colors.length],
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+      state.snow = [];
+      for (let i = 0; i < 65; i++) {
+        state.snow.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 1.5 + Math.random() * 2.5,
+          vy: 0.7 + Math.random() * 1.4,
+          vx: -0.4 + Math.random() * 0.8
+        });
+      }
+    }
+
+    function setBanner(title, sub) {
+      bannerTitle.textContent = title;
+      bannerSub.textContent = sub;
+    }
+
+    function clearControls() {
+      controlsBar.innerHTML = "";
+    }
+
+    function addControlBtn(label, onClick, isPrimary = false) {
+      const btn = document.createElement("button");
+      btn.className = "ctrl-btn" + (isPrimary ? " primary" : "");
+      btn.textContent = label;
+      btn.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        onClick();
+      });
+      controlsBar.appendChild(btn);
+    }
+
+    // --- ОТРИСОВКА ФОНА И НОВОГОДНИХ ОБЪЕКТОВ ---
+
+    function drawFourPointStar(x, y, size, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x, y - size);
+      ctx.lineTo(x + size * 0.25, y - size * 0.25);
+      ctx.lineTo(x + size, y);
+      ctx.lineTo(x + size * 0.25, y + size * 0.25);
+      ctx.lineTo(x, y + size);
+      ctx.lineTo(x - size * 0.25, y + size * 0.25);
+      ctx.lineTo(x - size, y);
+      ctx.lineTo(x - size * 0.25, y - size * 0.25);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(1.5, size * 0.22), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawBackground(skyColor = "#060812", withSnow = true) {
+      ctx.fillStyle = skyColor;
+      ctx.fillRect(0, 0, W, H);
+
+      const now = Date.now() * 0.003;
+      for (const s of state.stars) {
+        const alpha = 0.65 + 0.35 * Math.sin(now + s.phase);
+        ctx.globalAlpha = alpha;
+        if (s.fourPoint) {
+          drawFourPointStar(s.x, s.y, s.size, s.color);
+        } else {
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Падающая новогодняя звезда
+      if (state.comet) {
+        const c = state.comet;
+        ctx.strokeStyle = "rgba(116, 185, 255, 0.75)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(c.x + 65, c.y - 32);
+        ctx.lineTo(c.x, c.y);
+        ctx.stroke();
+        drawFourPointStar(c.x, c.y, 9, "#ffffff");
+        c.x -= 11;
+        c.y += 5.5;
+        if (c.x < -80 || c.y > H + 80) state.comet = null;
+      } else if (Math.random() < 0.008) {
+        state.comet = { x: 400 + Math.random() * 550, y: 30 + Math.random() * 140 };
+      }
+
+      if (withSnow) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+        for (const f of state.snow) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+          f.y += f.vy;
+          f.x += f.vx;
+          if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+        }
+      }
+    }
+
+    function drawNewYearTree(x, y, scale = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      // Ствол
+      ctx.fillStyle = "#6d4c41";
+      ctx.fillRect(-8, 0, 16, 20);
+      // Ярусы ёлки
+      const tiers = [[-36, 0, 36, 0, 0, -42], [-28, -26, 28, -26, 0, -64], [-20, -48, 20, -48, 0, -82]];
+      ctx.fillStyle = "#27ae60";
+      for (const [x1, y1, x2, y2, x3, y3] of tiers) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineTo(x3, y3);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Ёлочные шарики
+      const toys = [[-14, -10, "#ff5252"], [12, -14, "#f1c40f"], [-8, -36, "#40c4ff"], [10, -40, "#e040fb"], [0, -60, "#ff5252"]];
+      for (const [tx, ty, col] of toys) {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(tx, ty, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawFourPointStar(0, -88, 9, "#f1c40f");
+      ctx.restore();
+    }
+
+    function drawRocket(x, y, scale = 1, flame = false) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      if (flame) {
+        ctx.fillStyle = "#ff6b6b";
+        ctx.beginPath();
+        ctx.moveTo(-12, 40);
+        ctx.lineTo(0, 88 + Math.random() * 16);
+        ctx.lineTo(12, 40);
+        ctx.fill();
+
+        ctx.fillStyle = "#feca57";
+        ctx.beginPath();
+        ctx.moveTo(-6, 40);
+        ctx.lineTo(0, 66 + Math.random() * 10);
+        ctx.lineTo(6, 40);
+        ctx.fill();
+      }
+
+      // Стабилизаторы
+      ctx.fillStyle = "#e74c3c";
+      ctx.beginPath();
+      ctx.moveTo(-18, 35); ctx.lineTo(-34, 52); ctx.lineTo(-18, 5); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(18, 35); ctx.lineTo(34, 52); ctx.lineTo(18, 5); ctx.fill();
+
+      // Корпус
+      ctx.fillStyle = "#f5f6fa";
+      ctx.fillRect(-18, -38, 36, 76);
+
+      // Нос
+      ctx.fillStyle = "#e74c3c";
+      ctx.beginPath();
+      ctx.moveTo(-18, -38); ctx.lineTo(0, -72); ctx.lineTo(18, -38); ctx.fill();
+
+      // Иллюминатор
+      ctx.fillStyle = "#2f3640";
+      ctx.beginPath(); ctx.arc(0, -6, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#48dbfb";
+      ctx.beginPath(); ctx.arc(0, -6, 8, 0, Math.PI * 2); ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawAstronaut(x, y, scale = 1, wave = false) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      // Ранец
+      ctx.fillStyle = "#b2bec3";
+      ctx.fillRect(-14, -16, 28, 22);
+
+      // Тело и ноги
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-7, 15, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(7, 15, 5, 0, Math.PI * 2); ctx.fill();
+
+      // Рука
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(12, -2);
+      ctx.lineTo(wave ? 24 : 18, wave ? -18 : 6);
+      ctx.stroke();
+
+      // Шлем
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(0, -20, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#2d3436";
+      ctx.beginPath(); ctx.arc(2, -20, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(6, -23, 3, 0, Math.PI * 2); ctx.fill();
+
+      // Красный новогодний колпак поверх шлема!
+      ctx.fillStyle = "#e74c3c";
+      ctx.beginPath();
+      ctx.moveTo(-12, -30);
+      ctx.lineTo(12, -30);
+      ctx.lineTo(-4, -50);
+      ctx.closePath();
+      ctx.fill();
+      // Белая опушка и помпон
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-13, -33, 26, 5);
+      ctx.beginPath(); ctx.arc(-5, -51, 4, 0, Math.PI * 2); ctx.fill();
+
+      ctx.restore();
+    }
+    // --- СЦЕНЫ И ИГРОВОЙ ЦИКЛ ---
+
+    function startIntro() {
+      state.stage = "intro";
+      state.astroX = 150;
+      state.rocketY = 505;
+      clearControls();
+      modalCard.style.display = "none";
+      setBanner("НОВОГОДНИЙ КОСМОДРОМ", "Космонавт в праздничном колпаке направляется к ракете...");
+    }
+
+    function launchRocket() {
+      state.stage = "launching";
+      clearControls();
+      setBanner("ПОЕХАЛИ!", "Запуск новогодней ракеты в открытый космос...");
+    }
+
+    function openSpaceMap() {
+      state.stage = "space";
+      clearControls();
+      modalCard.style.display = "none";
+      const count = state.visited.size;
+      setBanner(
+        `КАРТА СОЛНЕЧНОЙ СИСТЕМЫ (Изучено: ${count} из ${PLANETS.length})`,
+        "Нажми на любую планету, чтобы приземлиться и выполнить новогоднюю миссию!"
+      );
+    }
+
+    function enterPlanet(p) {
+      state.stage = "planet";
+      state.currentPlanet = p;
+      state.progress = 0;
+      state.pointerDown = false;
+      clearControls();
+
+      if (p.task === "terminator") {
+        state.satX = 650;
+        state.satVx = -1.4;
+        state.holdTime = 0;
+        setBanner(
+          `ТЫ ПРИЗЕМЛИЛСЯ НА ${p.acc.toUpperCase()}!`,
+          "Зажимай экран/кнопку мыши (тяга вправо) и отпускай, чтобы удержать спутник в зелёной зоне!"
+        );
+      } else if (p.task === "lander") {
+        state.landerY = 150;
+        state.landerVy = 0;
+        state.landerFuel = 100;
+        setBanner(
+          `ТЫ ПРИЗЕМЛИЛСЯ НА ${p.acc.toUpperCase()}!`,
+          "Удерживай экран/кнопку мыши для торможения двигателями и мягко посади зонд на платформу!"
+        );
+      } else if (p.task === "orbit_shield") {
+        state.spaceObjs = [];
+        setBanner(
+          `ТЫ ПРИЗЕМЛИЛСЯ НА ${p.acc.toUpperCase()}!`,
+          "Води пальцем или мышкой вокруг Земли: отбивай щитом метеориты и пропускай зелёные маяки!"
+        );
+      } else if (p.task === "mars_wave") {
+        state.freqUser = 1.0;
+        state.ampUser = 20;
+        state.freqTarget = [2.0, 2.5, 3.0][Math.floor(Math.random() * 3)];
+        state.ampTarget = [40, 50, 60][Math.floor(Math.random() * 3)];
+        setBanner(
+          `ТЫ ПРИЗЕМЛИЛСЯ НА ${p.acc.toUpperCase()}!`,
+          "Настрой связь с марсоходом: кнопками внизу совмести жёлтую волну с зелёной!"
+        );
+        addControlBtn("Частота -", () => adjustMarsWave(-0.5, 0));
+        addControlBtn("Частота +", () => adjustMarsWave(0.5, 0));
+        addControlBtn("Высота -", () => adjustMarsWave(0, -10));
+        addControlBtn("Высота +", () => adjustMarsWave(0, 10));
+      } else if (p.task === "gravity_assist") {
+        state.probeAngle = 35;
+        state.probeActive = false;
+        state.probeX = 370;
+        state.probeY = 460;
+        state.probeTrail = [];
+        setBanner(
+          `ТЫ ПРИЗЕМЛИЛСЯ НА ${p.acc.toUpperCase()}!`,
+          "Подбери угол и запусти зонд так, чтобы гравитация Юпитера закрутила его в зелёную ЦЕЛЬ!"
+        );
+        addControlBtn("Угол -", () => { if (!state.probeActive) state.probeAngle = Math.max(5, state.probeAngle - 5); });
+        addControlBtn("Угол +", () => { if (!state.probeActive) state.probeAngle = Math.min(80, state.probeAngle + 5); });
+        addControlBtn("ПУСК ЗОНДА!", () => {
+          if (!state.probeActive) {
+            const rad = (state.probeAngle * Math.PI) / 180;
+            state.probeVx = Math.cos(rad) * 8.2;
+            state.probeVy = -Math.sin(rad) * 8.2;
+            state.probeTrail = [{ x: state.probeX, y: state.probeY }];
+            state.probeActive = true;
+          }
+        }, true);
+      } else if (p.task === "ring_align") {
+        state.ringsAngle = [20, 170, 280];
+        state.ringsLocked = [false, false, false];
+        setBanner(
+          `ТЫ ПРИЗЕМЛИЛСЯ НА ${p.acc.toUpperCase()}!`,
+          "Жми «ЗАФИКСИРОВАТЬ», когда узел кольца совпадёт с зелёной линией сверху!"
+        );
+        addControlBtn("ЗАФИКСИРОВАТЬ КОЛЬЦО", lockSaturnRing, true);
+      } else if (p.task === "uranus_tilt") {
+        state.uranusTilt = 0;
+        state.ballX = 425;
+        state.ballY = 245;
+        state.ballVx = 0;
+        state.ballVy = 0;
+        setBanner(
+          `ТЫ ПРИЗЕМЛИЛСЯ НА ${p.acc.toUpperCase()}!`,
+          "Уран вращается на боку! Наклоняй ось планеты по кругу, чтобы закатить шар в зелёную ЦЕЛЬ!"
+        );
+        addControlBtn("◀ Наклон влево", () => { state.uranusTilt = (state.uranusTilt - 30 + 360) % 360; });
+        addControlBtn("Наклон вправо ▶", () => { state.uranusTilt = (state.uranusTilt + 30) % 360; });
+      } else if (p.task === "neptune_rain") {
+        state.falling = [];
+        state.trapX = 640;
+        setBanner(
+          `ТЫ ПРИЗЕМЛИЛСЯ НА ${p.acc.toUpperCase()}!`,
+          "Двигай пальцем или мышкой ловушку внизу и собери 6 алмазов, уворачиваясь от вьюги!"
+        );
+      }
+    }
+
+    function adjustMarsWave(df, da) {
+      state.freqUser = Math.max(0.5, Math.min(4.0, state.freqUser + df));
+      state.ampUser = Math.max(10, Math.min(70, state.ampUser + da));
+      if (Math.abs(state.freqUser - state.freqTarget) < 0.1 && Math.abs(state.ampUser - state.ampTarget) < 1) {
+        setTimeout(completePlanet, 300);
+      }
+    }
+
+    function lockSaturnRing() {
+      for (let i = 0; i < 3; i++) {
+        if (!state.ringsLocked[i]) {
+          // Верхняя точка на Canvas соответствует углу 270° (-90°)
+          const diff = Math.abs(((state.ringsAngle[i] - 270 + 540) % 360) - 180);
+          if (diff <= 26) {
+            state.ringsAngle[i] = 270;
+            state.ringsLocked[i] = true;
+          }
+          break;
+        }
+      }
+      if (state.ringsLocked.every(Boolean)) {
+        setTimeout(completePlanet, 300);
+      }
+    }
+
+    function completePlanet() {
+      if (state.stage !== "planet") return;
+      const p = state.currentPlanet;
+      state.visited.add(p.nom);
+      state.stage = "wish";
+      clearControls();
+      modalTitle.textContent = `★ МИССИЯ «${p.nom.toUpperCase()}» ВЫПОЛНЕНА! ★`;
+      modalText.textContent = p.wish;
+      modalBtn.textContent = state.visited.size === PLANETS.length ? "В открытый космос! →" : "Вернуться в космос →";
+      modalCard.style.display = "block";
+    }
+
+    modalBtn.addEventListener("click", () => {
+      modalCard.style.display = "none";
+      if (state.visited.size === PLANETS.length) {
+        startFinale();
+      } else {
+        openSpaceMap();
+      }
+    });
+
+    function startFinale() {
+      state.stage = "finale";
+      state.finaleProgress = 0;
+      state.fireworks = [];
+      clearControls();
+      setBanner("ВСЕ ПЛАНЕТЫ ИЗУЧЕНЫ!", "Космонавт выходит в открытый новогодний космос...");
+      addControlBtn("↻ Пройти открытку заново", () => {
+        state.visited.clear();
+        startIntro();
+      }, true);
+    }
+
+    // --- ОТРИСОВКА КАЖДОЙ СЦЕНЫ ---
+
+    function renderIntroAndLaunch() {
+      drawBackground("#060812", true);
+      // Снежный космодром
+      ctx.fillStyle = "#dfe6e9";
+      ctx.fillRect(0, 560, W, 140);
+      ctx.fillStyle = "#7f8fa6";
+      ctx.fillRect(540, 545, 120, 15);
+
+      drawNewYearTree(390, 540, 1.15);
+
+      if (state.stage === "intro") {
+        drawRocket(600, 505, 1.0, false);
+        if (state.astroX < 560) {
+          state.astroX += 3.5;
+          const bounce = Math.abs((state.astroX % 20) - 10) * 0.6;
+          drawAstronaut(state.astroX, 540 - bounce, 1.0, false);
+        } else {
+          state.stage = "ready";
+          setBanner("КОСМОНАВТ НА БОРТУ!", "Нажми на РАКЕТУ, чтобы начать новогоднее путешествие!");
+        }
+      } else if (state.stage === "ready") {
+        drawRocket(600, 505, 1.0, false);
+      } else if (state.stage === "launching") {
+        const shake = state.rocketY > 320 ? (Math.random() - 0.5) * 8 : 0;
+        drawRocket(600 + shake, state.rocketY, 1.0, true);
+        state.rocketY -= 9;
+        if (state.rocketY < -100) {
+          openSpaceMap();
+        }
+      }
+    }
+
+    function renderSpaceMap() {
+      drawBackground("#060812", true);
+
+      // Солнце слева
+      ctx.fillStyle = "#e67e22";
+      ctx.beginPath(); ctx.arc(-5, 350, 90, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f1c40f";
+      ctx.beginPath(); ctx.arc(-5, 350, 72, 0, Math.PI * 2); ctx.fill();
+
+      for (const p of PLANETS) {
+        const isVisited = state.visited.has(p.nom);
+        ctx.strokeStyle = "#1e272e";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 7, 0, Math.PI * 2); ctx.stroke();
+
+        if (p.nom === "Сатурн") {
+          ctx.strokeStyle = "#d1ccc0";
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(p.x - p.r - 18, p.y + 6);
+          ctx.lineTo(p.x + p.r + 18, p.y - 6);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = p.c1;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = p.c2;
+        ctx.beginPath(); ctx.arc(p.x - p.r * 0.25, p.y - p.r * 0.2, p.r * 0.45, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x + p.r * 0.3, p.y + p.r * 0.25, p.r * 0.3, 0, Math.PI * 2); ctx.fill();
+
+        ctx.font = "bold 14px Arial";
+        ctx.textAlign = "center";
+        ctx.fillStyle = isVisited ? "#2ecc71" : "#ffffff";
+        ctx.fillText(isVisited ? `✓ ${p.nom}` : p.nom, p.x, p.y + p.r + 22);
+      }
+
+      drawRocket(490, 350, 0.65, false);
+    }
+
+    function renderPlanetScene() {
+      const p = state.currentPlanet;
+      drawBackground(p.sky, true);
+
+      // Горы и поверхность
+      ctx.fillStyle = p.c2;
+      ctx.beginPath(); ctx.arc(190, 530, 130, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(770, 540, 150, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = p.ground;
+      ctx.fillRect(0, 520, W, 180);
+
+      // Ракета, космонавт и маленькая ёлочка на базе
+      drawRocket(140, 465, 1.0, false);
+      drawAstronaut(235, 500, 1.1, false);
+      drawNewYearTree(75, 500, 0.65);
+
+      if (p.task === "terminator") {
+        // Меркурий: холод слева, жара справа, зелёная граница в центре
+        ctx.fillStyle = "#192a56"; ctx.fillRect(360, 220, 260, 220);
+        ctx.fillStyle = "#e67e22"; ctx.fillRect(680, 220, 250, 220);
+        ctx.fillStyle = "#27ae60"; ctx.fillRect(620, 220, 60, 220);
+        ctx.strokeStyle = "#2ecc71"; ctx.lineWidth = 2; ctx.strokeRect(620, 220, 60, 220);
+
+        ctx.font = "bold 13px Arial"; ctx.textAlign = "center";
+        ctx.fillStyle = "#74b9ff"; ctx.fillText("ХОЛОД (-180°C)", 490, 415);
+        ctx.fillStyle = "#ffeaa7"; ctx.fillText("ЖАРА (+430°C)", 805, 415);
+        ctx.fillStyle = "#ffffff"; ctx.fillText("ТЕРМИНАТОР", 650, 245);
+
+        if (state.pointerDown) state.satVx += 0.55;
+        else state.satVx -= 0.45;
+        state.satVx = Math.max(-5, Math.min(5, state.satVx));
+        state.satX = Math.max(390, Math.min(900, state.satX + state.satVx));
+
+        // Спутник
+        ctx.fillStyle = "#3498db"; ctx.fillRect(state.satX - 34, 324, 68, 12);
+        ctx.fillStyle = "#ecf0f1"; ctx.fillRect(state.satX - 10, 318, 20, 24);
+
+        if (state.satX >= 615 && state.satX <= 685) state.holdTime += 0.035;
+        else state.holdTime = Math.max(0, state.holdTime - 0.02);
+
+        // Прогресс-бар
+        ctx.fillStyle = "#2d3436"; ctx.fillRect(520, 175, 260, 22);
+        ctx.fillStyle = "#2ecc71"; ctx.fillRect(520, 175, 260 * Math.min(1, state.holdTime / 3.5), 22);
+        ctx.strokeStyle = "#ffffff"; ctx.strokeRect(520, 175, 260, 22);
+
+        if (state.holdTime >= 3.5) completePlanet();
+
+      } else if (p.task === "lander") {
+        // Венера: мягкая посадка
+        ctx.fillStyle = "#f1c40f"; ctx.fillRect(580, 520, 140, 14);
+        const lx = 650, ly = state.landerY;
+
+        if (state.pointerDown && state.landerFuel > 0) {
+          state.landerVy -= 0.52;
+          state.landerFuel = Math.max(0, state.landerFuel - 0.75);
+          ctx.fillStyle = "#ff7675";
+          ctx.beginPath();
+          ctx.moveTo(lx - 10, ly + 18); ctx.lineTo(lx, ly + 50 + Math.random() * 10); ctx.lineTo(lx + 10, ly + 18);
+          ctx.fill();
+        } else {
+          state.landerVy += 0.26;
+        }
+        state.landerY += state.landerVy;
+
+        ctx.fillStyle = "#dfe6e9"; ctx.fillRect(lx - 18, ly - 16, 36, 32);
+        ctx.strokeStyle = "#b2bec3"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(lx - 14, ly + 16); ctx.lineTo(lx - 24, ly + 26); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(lx + 14, ly + 16); ctx.lineTo(lx + 24, ly + 26); ctx.stroke();
+
+        const spd = Math.abs(state.landerVy);
+        ctx.font = "bold 15px Arial"; ctx.textAlign = "center";
+        ctx.fillStyle = spd > 4.6 ? "#ff7675" : "#2ecc71";
+        ctx.fillText(`Скорость: ${spd.toFixed(1)} м/с (Нужно < 4.6)`, 825, 240);
+        ctx.fillStyle = "#ffeaa7";
+        ctx.fillText(`Топливо: ${Math.round(state.landerFuel)}%`, 825, 270);
+
+        if (state.landerY >= 494) {
+          if (spd <= 4.6) {
+            completePlanet();
+          } else {
+            state.landerY = 150;
+            state.landerVy = 0;
+            state.landerFuel = 100;
+            setBanner("СЛИШКОМ БЫСТРО! ПОПРОБУЙ СНОВА!", "Удерживай экран или кнопку мыши перед посадкой!");
+          }
+        }
+
+      } else if (p.task === "orbit_shield") {
+        // Земля: орбитальный щит
+        const cx = 640, cy = 340;
+        const dx = state.pointerX - cx, dy = state.pointerY - cy;
+        state.shieldAngle = Math.atan2(dy, dx);
+
+        ctx.fillStyle = "#2e86de"; ctx.beginPath(); ctx.arc(cx, cy, 44, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#2ecc71"; ctx.beginPath(); ctx.arc(cx - 12, cy - 10, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 15, cy + 12, 14, 0, Math.PI * 2); ctx.fill();
+
+        // Щит
+        ctx.strokeStyle = "#00cec9"; ctx.lineWidth = 8; ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 70, state.shieldAngle - 0.65, state.shieldAngle + 0.65);
+        ctx.stroke();
+
+        if (Math.random() < 0.04) {
+          const ang = Math.random() * Math.PI * 2;
+          state.spaceObjs.push({
+            x: cx + Math.cos(ang) * 260,
+            y: cy + Math.sin(ang) * 260,
+            ang,
+            kind: Math.random() < 0.48 ? "beacon" : "meteor"
+          });
+        }
+
+        const nextObjs = [];
+        for (const o of state.spaceObjs) {
+          o.x -= Math.cos(o.ang) * 4.2;
+          o.y -= Math.sin(o.ang) * 4.2;
+          const d = Math.hypot(o.x - cx, o.y - cy);
+
+          if (d >= 60 && d <= 80) {
+            let diff = Math.abs(((o.ang - state.shieldAngle + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+            if (diff <= 0.68) continue;
+          }
+          if (d <= 44) {
+            if (o.kind === "beacon") state.progress++;
+            else state.progress = Math.max(0, state.progress - 1);
+            continue;
+          }
+          ctx.fillStyle = o.kind === "beacon" ? "#2ecc71" : "#e17055";
+          ctx.beginPath(); ctx.arc(o.x, o.y, 11, 0, Math.PI * 2); ctx.fill();
+          nextObjs.push(o);
+        }
+        state.spaceObjs = nextObjs;
+
+        ctx.font = "bold 17px Arial"; ctx.fillStyle = "#81ecec"; ctx.textAlign = "center";
+        ctx.fillText(`Принято маяков: ${state.progress} из 4`, cx, 130);
+        if (state.progress >= 4) completePlanet();
+
+      } else if (p.task === "mars_wave") {
+        // Марс: настройка волн
+        ctx.fillStyle = "#0a0e1a"; ctx.fillRect(380, 210, 380, 160);
+        ctx.strokeStyle = "#74b9ff"; ctx.lineWidth = 2; ctx.strokeRect(380, 210, 380, 160);
+
+        const drawWave = (freq, amp, color) => {
+          ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.beginPath();
+          for (let px = 0; px <= 360; px += 6) {
+            const t = (px / 360) * Math.PI * 2;
+            const py = 290 - amp * Math.sin(freq * t);
+            if (px === 0) ctx.moveTo(390 + px, py);
+            else ctx.lineTo(390 + px, py);
+          }
+          ctx.stroke();
+        };
+        drawWave(state.freqTarget, state.ampTarget, "#2ecc71");
+        drawWave(state.freqUser, state.ampUser, "#f1c40f");
+
+        // Марсоход справа
+        ctx.fillStyle = "#ecf0f1"; ctx.fillRect(810, 480, 65, 28);
+        ctx.fillStyle = "#2d3436";
+        ctx.beginPath(); ctx.arc(825, 512, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(860, 512, 8, 0, Math.PI * 2); ctx.fill();
+
+      } else if (p.task === "gravity_assist") {
+        // Юпитер: гравитационный манёвр
+        const jx = 630, jy = 310, tx = 840, ty = 195;
+        ctx.strokeStyle = "#636e72"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(jx, jy, 115, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.fillStyle = "#d35400"; ctx.beginPath(); ctx.arc(jx, jy, 48, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f39c12"; ctx.beginPath(); ctx.arc(jx - 12, jy - 12, 18, 0, Math.PI * 2); ctx.fill();
+
+        // Цель
+        ctx.fillStyle = "#2ecc71"; ctx.beginPath(); ctx.arc(tx, ty, 20, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(tx, ty, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.font = "bold 13px Arial"; ctx.fillStyle = "#2ecc71"; ctx.fillText("ЦЕЛЬ", tx, ty - 26);
+
+        if (state.probeActive) {
+          const dx = jx - state.probeX, dy = jy - state.probeY;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 50 || state.probeX < 320 || state.probeX > 960 || state.probeY < 90 || state.probeY > 540) {
+            state.probeActive = false;
+            state.probeX = 370; state.probeY = 460; state.probeTrail = [];
+            setBanner("ЗОНД СБИЛСЯ С КУРСА!", "Подбери другой угол и запусти снова!");
+          } else {
+            const force = 1200 / (dist * dist);
+            state.probeVx += (dx / dist) * force;
+            state.probeVy += (dy / dist) * force;
+            state.probeX += state.probeVx;
+            state.probeY += state.probeVy;
+            state.probeTrail.push({ x: state.probeX, y: state.probeY });
+            if (Math.hypot(state.probeX - tx, state.probeY - ty) <= 28) completePlanet();
+          }
+        }
+
+        if (state.probeTrail.length > 1) {
+          ctx.strokeStyle = "#81ecec"; ctx.lineWidth = 2; ctx.beginPath();
+          ctx.moveTo(state.probeTrail[0].x, state.probeTrail[0].y);
+          for (const pt of state.probeTrail) ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "#00cec9";
+        ctx.beginPath(); ctx.arc(state.probeX, state.probeY, 9, 0, Math.PI * 2); ctx.fill();
+        if (!state.probeActive) {
+          const rad = (state.probeAngle * Math.PI) / 180;
+          ctx.strokeStyle = "#f1c40f"; ctx.lineWidth = 3; ctx.beginPath();
+          ctx.moveTo(state.probeX, state.probeY);
+          ctx.lineTo(state.probeX + Math.cos(rad) * 55, state.probeY - Math.sin(rad) * 55);
+          ctx.stroke();
+        }
+
+      } else if (p.task === "ring_align") {
+        // Сатурн: калибровка колец
+        const cx = 640, cy = 330;
+        ctx.fillStyle = "#f7d794"; ctx.beginPath(); ctx.arc(cx, cy, 28, 0, Math.PI * 2); ctx.fill();
+
+        const radii = [75, 110, 145];
+        const cols = ["#81ecec", "#ffeaa7", "#a29bfe"];
+        const speeds = [3.2, -4.1, 5.0];
+
+        ctx.strokeStyle = "#2ecc71"; ctx.lineWidth = 3; ctx.beginPath();
+        ctx.moveTo(cx, cy - 55); ctx.lineTo(cx, cy - 165); ctx.stroke();
+
+        for (let i = 0; i < 3; i++) {
+          if (!state.ringsLocked[i]) state.ringsAngle[i] = (state.ringsAngle[i] + speeds[i] + 360) % 360;
+          ctx.strokeStyle = state.ringsLocked[i] ? "#2ecc71" : "#636e72";
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(cx, cy, radii[i], 0, Math.PI * 2); ctx.stroke();
+
+          const rad = (state.ringsAngle[i] * Math.PI) / 180;
+          const nx = cx + Math.cos(rad) * radii[i];
+          const ny = cy + Math.sin(rad) * radii[i];
+          ctx.fillStyle = state.ringsLocked[i] ? "#2ecc71" : cols[i];
+          ctx.beginPath(); ctx.arc(nx, ny, 11, 0, Math.PI * 2); ctx.fill();
+        }
+
+      } else if (p.task === "uranus_tilt") {
+        // Уран: вращение оси на 360°
+        ctx.fillStyle = "#0c2461"; ctx.fillRect(380, 190, 460, 260);
+        ctx.strokeStyle = "#7ed6df"; ctx.lineWidth = 2; ctx.strokeRect(380, 190, 460, 260);
+
+        // Две перегородки
+        ctx.fillStyle = "#38ada9";
+        ctx.fillRect(510, 190, 25, 170);
+        ctx.fillRect(670, 290, 25, 160);
+
+        // Зелёная цель справа вверху
+        ctx.fillStyle = "#2ecc71"; ctx.fillRect(760, 205, 65, 65);
+        ctx.strokeStyle = "#ffffff"; ctx.strokeRect(760, 205, 65, 65);
+        ctx.font = "bold 12px Arial"; ctx.fillStyle = "#070913"; ctx.textAlign = "center";
+        ctx.fillText("ЦЕЛЬ", 792, 242);
+
+        const rad = (state.uranusTilt * Math.PI) / 180;
+        state.ballVx += Math.sin(rad) * 0.6;
+        state.ballVy += Math.cos(rad) * 0.6;
+        state.ballVx *= 0.93;
+        state.ballVy *= 0.93;
+
+        let nx = state.ballX + state.ballVx;
+        let ny = state.ballY + state.ballVy;
+
+        if (nx < 394) { nx = 394; state.ballVx = 0; }
+        if (nx > 826) { nx = 826; state.ballVx = 0; }
+        if (ny < 204) { ny = 204; state.ballVy = 0; }
+        if (ny > 436) { ny = 436; state.ballVy = 0; }
+
+        if (nx >= 498 && nx <= 548 && ny <= 372) { nx = state.ballX; state.ballVx = 0; }
+        if (nx >= 658 && nx <= 708 && ny >= 278) { nx = state.ballX; state.ballVx = 0; }
+
+        state.ballX = nx; state.ballY = ny;
+
+        ctx.fillStyle = "#f1c40f"; ctx.beginPath(); ctx.arc(nx, ny, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(nx - 3, ny - 3, 5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.font = "bold 15px Arial"; ctx.fillStyle = "#81ecec";
+        ctx.fillText(`Ось: ${Math.round(state.uranusTilt)}°`, 895, 320);
+
+        if (nx >= 755 && nx <= 830 && ny >= 200 && ny <= 275) completePlanet();
+
+      } else if (p.task === "neptune_rain") {
+        // Нептун: магнитная ловушка
+        const targetX = Math.max(380, Math.min(890, state.pointerX));
+        state.trapX += (targetX - state.trapX) * 0.3;
+
+        ctx.fillStyle = "#0984e3"; ctx.fillRect(state.trapX - 42, 492, 84, 24);
+        ctx.strokeStyle = "#74b9ff"; ctx.strokeRect(state.trapX - 42, 492, 84, 24);
+
+        if (Math.random() < 0.08) {
+          state.falling.push({
+            x: 380 + Math.random() * 510,
+            y: 120,
+            vy: 6 + Math.random() * 5,
+            kind: Math.random() < 0.62 ? "diamond" : "storm"
+          });
+        }
+
+        const nextFall = [];
+        for (const f of state.falling) {
+          f.y += f.vy;
+          if (f.y >= 480 && f.y <= 515 && Math.abs(f.x - state.trapX) <= 48) {
+            if (f.kind === "diamond") state.progress++;
+            else state.progress = Math.max(0, state.progress - 1);
+            continue;
+          }
+          if (f.y < 535) {
+            if (f.kind === "diamond") {
+              ctx.fillStyle = "#00cec9";
+              ctx.beginPath();
+              ctx.moveTo(f.x, f.y - 14); ctx.lineTo(f.x + 12, f.y); ctx.lineTo(f.x, f.y + 14); ctx.lineTo(f.x - 12, f.y);
+              ctx.closePath(); ctx.fill();
+            } else {
+              ctx.fillStyle = "#74b9ff"; ctx.beginPath(); ctx.arc(f.x, f.y, 13, 0, Math.PI * 2); ctx.fill();
+            }
+            nextFall.push(f);
+          }
+        }
+        state.falling = nextFall;
+
+        ctx.font = "bold 17px Arial"; ctx.fillStyle = "#81ecec"; ctx.textAlign = "center";
+        ctx.fillText(`Собрано алмазов: ${state.progress} из 6`, 640, 145);
+        if (state.progress >= 6) completePlanet();
+      }
+    }
+
+    function renderFinale() {
+      drawBackground("#050711", true);
+      drawRocket(200, 380, 1.1, false);
+
+      if (state.finaleProgress < 1) state.finaleProgress += 0.02;
+      const ax = 280 + state.finaleProgress * 210;
+      const ay = 365 - state.finaleProgress * 25;
+      drawAstronaut(ax, ay, 1.45, true);
+
+      // Новогодний салют
+      if (Math.random() < 0.14) {
+        const cols = ["#ff5252", "#ffeb3b", "#40c4ff", "#69f0ae", "#e040fb"];
+        state.fireworks.push({
+          x: 100 + Math.random() * 780,
+          y: 110 + Math.random() * 360,
+          size: 8 + Math.random() * 10,
+          color: cols[Math.floor(Math.random() * cols.length)],
+          life: 45
+        });
+      }
+      state.fireworks = state.fireworks.filter((fw) => {
+        drawFourPointStar(fw.x, fw.y, fw.size, fw.color);
+        fw.life--;
+        return fw.life > 0;
+      });
+
+      // Финальная карточка поздравления
+      ctx.fillStyle = "rgba(19, 24, 43, 0.94)";
+      ctx.fillRect(100, 110, 780, 155);
+      ctx.strokeStyle = "#f1c40f"; ctx.lineWidth = 3;
+      ctx.strokeRect(100, 110, 780, 155);
+
+      ctx.textAlign = "center";
+      ctx.font = "bold 36px Arial"; ctx.fillStyle = "#f1c40f";
+      ctx.fillText("С НОВЫМ ГОДОМ! 🎄✨", W / 2, 178);
+
+      ctx.font = "16px Arial"; ctx.fillStyle = "#ffffff";
+      ctx.fillText("Ты покорил всю Солнечную систему! Пусть новый год принесёт яркие открытия и чудеса!", W / 2, 226);
+    }
+
+    // --- ОБРАБОТКА КАСАНИЙ И МЫШИ ---
+
+    function updatePointer(e) {
+      const rect = canvas.getBoundingClientRect();
+      state.pointerX = ((e.clientX - rect.left) / rect.width) * W;
+      state.pointerY = ((e.clientY - rect.top) / rect.height) * H;
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      updatePointer(e);
+      state.pointerDown = true;
+
+      if (state.stage === "ready") {
+        if (Math.abs(state.pointerX - 600) <= 50 && Math.abs(state.pointerY - 505) <= 85) {
+          launchRocket();
+        }
+      } else if (state.stage === "space") {
+        for (const p of PLANETS) {
+          if (Math.hypot(state.pointerX - p.x, state.pointerY - p.y) <= p.r + 22) {
+            enterPlanet(p);
+            break;
+          }
+        }
+      }
+    });
+
+    canvas.addEventListener("pointermove", updatePointer);
+    window.addEventListener("pointerup", () => { state.pointerDown = false; });
+
+    function loop() {
+      if (state.stage === "intro" || state.stage === "ready" || state.stage === "launching") {
+        renderIntroAndLaunch();
+      } else if (state.stage === "space") {
+        renderSpaceMap();
+      } else if (state.stage === "planet") {
+        renderPlanetScene();
+      } else if (state.stage === "finale") {
+        renderFinale();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    initStarsAndSnow();
+    startIntro();
+    loop();
+  </script>
+</body>
+</html>
